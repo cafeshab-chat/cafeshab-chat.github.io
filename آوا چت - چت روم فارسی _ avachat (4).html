@@ -1,0 +1,2575 @@
+<!DOCTYPE html>
+<html lang="fa" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>آوا چت - چت روم فارسی | avachat</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --mc-sky: #62a4c6;
+      --mc-navy: #124f6e;
+      --mc-footer: #124d79;
+      --mc-red: #c0392b;
+      --mc-charcoal: #2a2828;
+      --mc-green: #74b20e;
+      --mc-dark: #1c1c1c;
+      --mc-room-icon: #042b38;
+      --mc-cyan: #00a8e8;
+      --mc-topic-bg: #e5f5ec;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: 'Vazirmatn', 'Inter', Tahoma, sans-serif;
+      overflow-x: hidden;
+      background: #ffffff;
+      color: #222222;
+    }
+
+    .font-latin { font-family: 'Inter', 'Vazirmatn', sans-serif; }
+
+    .portal-bg {
+      background-color: var(--mc-sky);
+      background-image: linear-gradient(180deg, #5da0c2 0%, #68aad0 50%, #5695b8 100%);
+    }
+    .portal-banner {
+      background: linear-gradient(135deg, #c7ecf4 0%, #8cd0e3 45%, #5eb4cc 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .login-backdrop {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(30, 41, 59, 0.55) 0%, rgba(10, 12, 16, 0.94) 75%),
+        linear-gradient(160deg, #1b1f24 0%, #2b3036 45%, #111317 100%);
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.16); border-radius: 999px; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-msg { animation: fadeInUp 0.18s ease-out; }
+
+    @keyframes radioPulse {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar-1 { animation: radioPulse 0.6s infinite ease-in-out; }
+    .eq-bar-2 { animation: radioPulse 0.8s infinite ease-in-out 0.15s; }
+    .eq-bar-3 { animation: radioPulse 0.55s infinite ease-in-out 0.3s; }
+
+    @keyframes recDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .rec-dot { animation: recDot 0.9s infinite; }
+
+    .hidden-view { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notifications -->
+  <div id="toast-box" class="fixed top-14 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-1.5 pointer-events-none w-[90%] max-w-xs"></div>
+
+  <!-- ===================== VIEW 1: CHATROOM (Exact match to screenshots) ===================== -->
+  <div id="view-chat" class="hidden-view w-screen flex flex-col overflow-hidden bg-white relative" style="height:100dvh; max-height:100dvh;">
+
+    <!-- ===== TOP DARK HEADER BAR (#1c1c1c) ===== -->
+    <header class="h-[46px] shrink-0 bg-[#1c1c1c] text-white px-3 flex items-center justify-between z-40 shadow-sm">
+      <!-- Right side (RTL): Menu icon with red notification dot -->
+      <div class="flex items-center gap-2">
+        <button id="btn-top-menu" class="relative p-1.5 rounded hover:bg-white/10 transition" aria-label="منو">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="4" y="6" width="16" height="2" rx="1"/>
+            <rect x="4" y="11" width="16" height="2" rx="1"/>
+            <rect x="4" y="16" width="16" height="2" rx="1"/>
+          </svg>
+          <span id="top-menu-red-dot" class="absolute top-1 left-1 w-2.5 h-2.5 rounded-full bg-red-600 border border-[#1c1c1c]"></span>
+        </button>
+      </div>
+
+      <!-- Left side (RTL): Mail, Friend Request, Bell, Avatar w/ green checkmark -->
+      <div class="flex items-center gap-3 sm:gap-4">
+        <button id="btn-top-pm" class="relative p-1 rounded hover:bg-white/10 transition" title="پیام‌های خصوصی">
+          <svg class="w-[22px] h-[22px] text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+          </svg>
+          <span id="top-pm-badge" class="hidden absolute -top-0.5 -left-1 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+
+        <button id="btn-top-friends" class="relative p-1 rounded hover:bg-white/10 transition" title="درخواست‌های دوستی">
+          <svg class="w-[22px] h-[22px] text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+        </button>
+
+        <button id="btn-top-notif" class="relative p-1 rounded hover:bg-white/10 transition" title="اعلان‌ها">
+          <svg class="w-[22px] h-[22px] text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 002 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+          </svg>
+        </button>
+
+        <button id="btn-top-avatar" class="relative rounded-full focus:outline-none" title="پروفایل من">
+          <div id="top-avatar-circle" class="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm border border-white/20 shadow-inner" style="background: linear-gradient(135deg,#3b2f2f,#1a1414);">A</div>
+          <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#74b20e] border-2 border-[#1c1c1c] flex items-center justify-center">
+            <svg class="w-2 h-2 text-white" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== DROPDOWN MENU (Exact match to screenshot 2) ===== -->
+    <div id="main-dropdown" class="hidden fixed top-[46px] left-2 sm:left-3 w-[280px] sm:w-[300px] bg-white rounded-b-xl shadow-2xl border border-gray-200 z-50 overflow-hidden">
+      <!-- Current Room Header -->
+      <div class="p-3.5 border-b border-gray-100 flex items-center gap-3">
+        <div class="w-11 h-11 rounded-md flex items-center justify-center shrink-0" style="background-color: var(--mc-room-icon);">
+          <svg class="w-6 h-6 text-[#68d3f7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <path d="M3 11.5L12 4l9 7.5"/>
+            <path d="M5 10.5V20h14v-9.5"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="text-[11px] text-gray-400 font-latin leading-tight">Current room</div>
+          <div id="dd-current-room" class="text-base font-bold text-gray-900 truncate mt-0.5">اتاق شوخی</div>
+        </div>
+      </div>
+
+      <!-- Menu Rows -->
+      <div class="py-1.5 text-[14px] font-medium text-gray-800">
+        <button id="dd-open-rooms" class="w-full px-4 py-3 hover:bg-gray-50 flex items-center gap-3 transition text-right">
+          <svg class="w-5 h-5 shrink-0" style="color: var(--mc-cyan);" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3l9 7.5h-2.5V20h-13v-9.5H3L12 3zm0 8a2 2 0 100 4 2 2 0 000-4z"/>
+          </svg>
+          <span>لیست اتاق ها</span>
+        </button>
+
+        <button id="dd-open-wall" class="w-full px-4 py-3 hover:bg-gray-50 flex items-center gap-3 transition text-right">
+          <svg class="w-5 h-5 shrink-0" style="color: var(--mc-cyan);" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="6.18" cy="17.82" r="2.18"/>
+            <path d="M4 4.44v2.83c7.03 0 12.73 5.7 12.73 12.73h2.83c0-8.59-6.97-15.56-15.56-15.56zm0 5.66v2.83c3.9 0 7.07 3.17 7.07 7.07h2.83c0-5.47-4.43-9.9-9.9-9.9z"/>
+          </svg>
+          <span class="font-latin">Friends wall</span>
+        </button>
+
+        <button id="dd-open-news" class="w-full px-4 py-3 hover:bg-gray-50 flex items-center justify-between transition text-right">
+          <span class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" style="color: var(--mc-cyan);" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20 5h-2V3H4v18h16V5zM6 5h10v2H6V5zm0 4h10v2H6V9zm0 4h6v2H6v-2zm0 4h6v2H6v-2zm12 2h-4V9h4v10z"/>
+            </svg>
+            <span>اخبار سایت</span>
+          </span>
+          <span id="news-red-dot" class="w-3 h-3 rounded-full bg-red-600 shrink-0"></span>
+        </button>
+
+        <button id="dd-open-scores" class="w-full px-4 py-3 hover:bg-gray-50 flex items-center justify-between transition text-right">
+          <span class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" style="color: var(--mc-cyan);" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 15a4 4 0 100-8 4 4 0 000 8zm0-12l3 3h4v4l-2.1 2.1L12 17l-4.9-4.9L5 10V6h4l3-3zm-4 13l-1 5 5-2 5 2-1-5"/>
+            </svg>
+            <span>جدول امتیازات</span>
+          </span>
+          <svg class="w-4 h-4 text-gray-500 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+
+        <button id="dd-manage-users" class="hidden w-full px-4 py-3 hover:bg-red-50 flex items-center gap-3 transition text-right text-red-600 font-bold">
+          <svg class="w-5 h-5 shrink-0 text-red-600" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+          <span>مدیریت کاربران (مدیر اصلی)</span>
+        </button>
+
+        <div class="border-t border-gray-100 mt-1 pt-1 flex items-center justify-between px-4 py-2 text-xs text-gray-500">
+          <button id="dd-goto-portal" class="hover:text-[#124f6e] font-medium">صفحه اصلی سایت</button>
+          <button id="dd-goto-login" class="hover:text-red-600 font-medium">خروج / تعویض حساب</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== AVATAR DROPDOWN MENU (Matches screenshot 1000013447) ===== -->
+    <div id="avatar-dropdown" class="hidden fixed top-[46px] right-2 sm:right-3 w-[270px] sm:w-[290px] bg-white rounded-b-xl shadow-2xl border border-gray-200 z-50 overflow-hidden" dir="rtl">
+      <!-- User Header -->
+      <div class="p-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="avdd-avatar" class="w-11 h-11 rounded-lg text-white font-bold text-base flex items-center justify-center shrink-0 bg-cover bg-center" style="background: linear-gradient(135deg,#3b2f2f,#141111);">B</div>
+          <div class="min-w-0 text-right">
+            <div id="avdd-rank" class="flex items-center gap-1 text-[11px] text-gray-500 font-bold"></div>
+            <div id="avdd-name" class="text-base font-bold text-gray-900 truncate font-latin">Blank</div>
+          </div>
+        </div>
+        <span class="w-6 h-6 rounded-full bg-[#74b20e] text-white flex items-center justify-center shrink-0">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+        </span>
+      </div>
+
+      <!-- Menu Options -->
+      <div class="py-1.5 text-[14px] font-medium text-gray-800">
+        <button id="avdd-edit-profile" class="w-full px-4 py-3 hover:bg-gray-50 flex items-center gap-3 transition text-right">
+          <svg class="w-5 h-5 shrink-0" style="color: var(--mc-cyan);" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 4a3 3 0 110 6 3 3 0 010-6zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+          </svg>
+          <span>ویرایش پروفایل</span>
+        </button>
+
+        <button id="avdd-leave-room" class="w-full px-4 py-3 hover:bg-gray-50 flex items-center gap-3 transition text-right border-t border-gray-100">
+          <svg class="w-5 h-5 shrink-0" style="color: var(--mc-cyan);" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4 11H11.8l1.9 1.9-1.4 1.4L8 12l4.3-4.3 1.4 1.4-1.9 1.9H16v2z"/>
+          </svg>
+          <span>خروج از اتاق</span>
+        </button>
+
+        <button id="avdd-logout" class="w-full px-4 py-3 bg-gray-100/80 hover:bg-gray-200/70 flex items-center gap-3 transition text-right">
+          <svg class="w-5 h-5 shrink-0" style="color: var(--mc-cyan);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>خروج</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== ROOM LIST FULL OVERLAY (Exact match to screenshot 1) ===== -->
+    <div id="rooms-overlay" class="hidden fixed inset-x-0 top-[46px] bottom-[42px] bg-white z-50 flex flex-col">
+      <!-- Header -->
+      <div class="px-4 py-3.5 border-b border-gray-100 flex items-center justify-between shrink-0">
+        <h2 class="text-[16px] font-bold text-gray-900">لیست اتاق ها</h2>
+        <button id="btn-close-rooms" class="text-gray-700 hover:text-black p-1 text-xl leading-none font-bold">×</button>
+      </div>
+      <!-- Search -->
+      <div class="px-4 py-3 shrink-0">
+        <input id="rooms-search-input" type="text" placeholder="Search" class="w-full bg-[#f5f6f7] border border-gray-200 rounded-md px-3.5 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#00a8e8] font-latin text-left" dir="ltr" />
+      </div>
+      <!-- List -->
+      <div id="rooms-overlay-list" class="flex-1 overflow-y-auto custom-scroll px-4 pb-4 divide-y divide-gray-100">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- ===== ONLINE USERS SLIDE-OVER DRAWER (Exact match to screenshot 3) ===== -->
+    <div id="users-drawer-backdrop" class="hidden fixed inset-x-0 top-[46px] bottom-[42px] bg-black/15 z-40"></div>
+    <aside id="users-drawer" class="fixed top-[46px] bottom-[42px] right-0 w-[72%] max-w-[300px] bg-white border-l border-gray-200 shadow-2xl z-50 flex flex-col translate-x-full transition-transform duration-200">
+      <!-- Top Tabs Bar -->
+      <div class="h-11 border-b border-gray-200 flex items-center justify-between shrink-0">
+        <button id="btn-close-users-drawer" class="w-11 h-full flex items-center justify-center text-gray-600 hover:bg-gray-100 text-lg font-bold">×</button>
+        <div class="flex items-center h-full">
+          <button id="utab-online" class="w-12 h-full flex items-center justify-center bg-gray-100 text-gray-800 border-b-2 border-gray-700" title="آنلاین">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          </button>
+          <button id="utab-staff" class="w-12 h-full flex items-center justify-center text-gray-500 hover:bg-gray-50 border-b-2 border-transparent" title="دوستان">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+          </button>
+          <button id="utab-search" class="w-12 h-full flex items-center justify-center text-gray-500 hover:bg-gray-50 border-b-2 border-transparent" title="جستجو">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional Search Input -->
+      <div id="users-search-wrap" class="hidden p-2 border-b border-gray-100">
+        <input id="users-search-input" type="text" placeholder="جستجوی کاربر..." class="w-full bg-gray-100 rounded px-3 py-1.5 text-xs focus:outline-none" />
+      </div>
+
+      <!-- Online Count Pill -->
+      <div class="px-4 py-3 flex items-center gap-2 shrink-0" dir="ltr">
+        <span id="drawer-list-label" class="text-xs font-bold text-gray-800 font-latin">Online</span>
+        <span id="drawer-online-badge" class="w-6 h-6 rounded-full text-white text-[11px] font-bold flex items-center justify-center font-latin" style="background-color: var(--mc-cyan);">1</span>
+      </div>
+
+      <!-- Users List -->
+      <div id="drawer-users-list" class="flex-1 overflow-y-auto custom-scroll px-3 pb-4 space-y-2">
+        <!-- Populated by JS -->
+      </div>
+    </aside>
+
+    <!-- ===== MAIN CHAT MESSAGE STREAM (Exact match to screenshot 4) ===== -->
+    <main id="chat-stream" class="flex-1 overflow-y-auto custom-scroll bg-white divide-y divide-gray-100">
+      <!-- Populated by JS -->
+    </main>
+
+    <!-- Reply Preview Bar -->
+    <div id="reply-bar" class="hidden px-3 py-1.5 bg-gray-50 border-t border-gray-200 flex items-center justify-between text-xs text-gray-600 shrink-0">
+      <div class="truncate">پاسخ به <strong id="reply-bar-name" class="text-gray-900"></strong>: <span id="reply-bar-text" class="opacity-75"></span></div>
+      <button id="btn-reply-cancel" class="text-red-500 font-bold px-2 shrink-0">×</button>
+    </div>
+
+    <!-- ===== EMOJI / STICKER PICKER (Exact match to screenshot 4) ===== -->
+    <div id="emoji-panel" class="hidden bg-white border-t border-gray-200 shadow-[0_-6px_18px_rgba(0,0,0,0.08)] z-30 shrink-0">
+      <!-- Category Tab Bar -->
+      <div class="h-11 px-3 border-b border-gray-100 flex items-center justify-between">
+        <div class="flex items-center gap-1">
+          <button data-ecat="smileys" class="ecat-btn w-10 h-9 rounded-md bg-gray-100 flex items-center justify-center text-xl transition">😊</button>
+          <button data-ecat="food" class="ecat-btn w-10 h-9 rounded-md hover:bg-gray-50 flex items-center justify-center text-xl transition">🍕</button>
+          <button data-ecat="animals" class="ecat-btn w-10 h-9 rounded-md hover:bg-gray-50 flex items-center justify-center text-xl transition">🐶</button>
+          <button data-ecat="stickers" class="ecat-btn w-10 h-9 rounded-md hover:bg-gray-50 flex items-center justify-center text-xl transition">🤍</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-owner-add-emoji" class="hidden px-2 py-1 rounded bg-[#dc2626] hover:bg-red-700 text-white text-[11px] font-bold transition">+ ایموجی/گیف</button>
+          <button id="btn-close-emoji" class="text-gray-700 hover:text-black text-xl font-bold px-2 leading-none">×</button>
+        </div>
+      </div>
+      <!-- Grid -->
+      <div id="emoji-panel-grid" class="grid grid-cols-8 sm:grid-cols-10 gap-1 p-2.5 h-[195px] overflow-y-auto custom-scroll content-start">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Voice Recording Overlay Strip -->
+    <div id="voice-bar" class="hidden px-3 py-2 bg-red-50 border-t border-red-200 flex items-center justify-between text-xs text-red-700 shrink-0">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-red-600 rec-dot"></span>
+        <span>در حال ضبط پیام صوتی...</span>
+        <span id="voice-bar-time" class="font-latin font-bold">0:00</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-voice-cancel" class="px-2.5 py-1 rounded bg-white border border-gray-300 text-gray-700">لغو</button>
+        <button id="btn-voice-send" class="px-3 py-1 rounded bg-[#1c1c1c] text-white font-bold">ارسال</button>
+      </div>
+    </div>
+
+    <!-- Attachment Picker Popover -->
+    <div id="attach-popover" class="hidden fixed bottom-[96px] left-3 z-40 bg-white border border-gray-200 rounded-xl shadow-2xl p-2 w-48 space-y-1 text-xs font-bold" dir="rtl">
+      <button type="button" id="att-image" class="w-full px-3 py-2 rounded-lg hover:bg-gray-100 flex items-center gap-2 text-right text-gray-800"><span>📷</span><span>ارسال تصویر</span></button>
+      <button type="button" id="att-video" class="w-full px-3 py-2 rounded-lg hover:bg-gray-100 flex items-center justify-between text-right text-gray-800">
+        <span class="flex items-center gap-2"><span>🎬</span><span>ارسال ویدیو</span></span>
+        <span id="att-video-lock" class="hidden text-[10px] text-amber-600">VIP+</span>
+      </button>
+      <button type="button" id="att-audio" class="w-full px-3 py-2 rounded-lg hover:bg-gray-100 flex items-center justify-between text-right text-gray-800">
+        <span class="flex items-center gap-2"><span>🎵</span><span>ارسال آهنگ</span></span>
+        <span id="att-audio-lock" class="hidden text-[10px] text-amber-600">VIP+</span>
+      </button>
+    </div>
+
+    <!-- ===== COMPOSER ROW (Exact match to screenshot 4: +, 😊, Type here..., 🎤, Send) ===== -->
+    <form id="composer-form" class="h-[50px] shrink-0 bg-white border-t border-gray-200 px-2.5 sm:px-3 flex items-center gap-2 z-30">
+      <!-- + Attachment Menu (Image / Video / Audio based on rank) -->
+      <button type="button" id="btn-attach-menu" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-gray-800 rounded-full hover:bg-gray-100 shrink-0" title="ارسال فایل">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <input id="input-photo" type="file" accept="image/*" class="hidden" />
+      <input id="input-video" type="file" accept="video/*" class="hidden" />
+      <input id="input-audio" type="file" accept="audio/*" class="hidden" />
+
+      <!-- Emoji Toggle -->
+      <button type="button" id="btn-toggle-emoji" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-gray-800 rounded-full hover:bg-gray-100 shrink-0" title="ایموجی">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="9" cy="10" r="1" fill="currentColor"/>
+          <circle cx="15" cy="10" r="1" fill="currentColor"/>
+          <path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <!-- Rounded Pill Input -->
+      <input id="msg-input" type="text" autocomplete="off" maxlength="300" placeholder="Type here..." class="flex-1 h-10 bg-[#f2f3f5] rounded-full px-4 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300" />
+
+      <!-- Microphone -->
+      <button type="button" id="btn-mic" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-gray-800 rounded-full hover:bg-gray-100 shrink-0" title="پیام صوتی">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+          <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+        </svg>
+      </button>
+
+      <!-- Send Paper-Plane -->
+      <button type="submit" class="w-9 h-9 flex items-center justify-center text-[#1c1c1c] hover:bg-gray-100 rounded-full shrink-0 transition active:scale-90" title="ارسال">
+        <svg class="w-6 h-6 -rotate-12" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+        </svg>
+      </button>
+    </form>
+
+    <!-- ===== BOTTOM DARK BAR (#1c1c1c) — Radio Play & Users Drawer Toggle ===== -->
+    <footer class="h-[42px] shrink-0 bg-[#1c1c1c] text-white px-4 flex items-center justify-between z-40">
+      <!-- Radio Play Button -->
+      <button id="btn-radio-toggle" class="flex items-center gap-2.5 text-white hover:opacity-90 transition" title="پخش رادیو آوا چت">
+        <span id="radio-icon" class="w-7 h-7 rounded-full bg-white text-[#1c1c1c] flex items-center justify-center shrink-0">
+          <svg class="w-3.5 h-3.5 mr-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </span>
+        <span id="radio-eq" class="hidden flex items-end gap-[3px] h-3.5">
+          <span class="w-[3px] h-full bg-[#74b20e] eq-bar-1 rounded-sm"></span>
+          <span class="w-[3px] h-full bg-[#74b20e] eq-bar-2 rounded-sm"></span>
+          <span class="w-[3px] h-full bg-[#74b20e] eq-bar-3 rounded-sm"></span>
+        </span>
+        <span id="radio-label" class="hidden text-[11px] text-white/80">رادیو آوا چت</span>
+      </button>
+
+      <!-- Bottom Left: Open Users Drawer (Hamburger) -->
+      <button id="btn-bottom-users" class="p-1.5 rounded hover:bg-white/10 transition" title="کاربران آنلاین">
+        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="4" y="6" width="16" height="2" rx="1"/>
+          <rect x="4" y="11" width="16" height="2" rx="1"/>
+          <rect x="4" y="16" width="16" height="2" rx="1"/>
+        </svg>
+      </button>
+    </footer>
+  </div>
+
+  <!-- ===================== VIEW 2: LOGIN GATE (Matches screenshot 1000013448) ===================== -->
+  <div id="view-login" dir="rtl" class="login-backdrop min-h-screen flex flex-col justify-between text-white relative">
+    <!-- Top Right Flag only (clean like screenshot) -->
+    <div class="w-full flex items-center justify-between px-4 sm:px-6 pt-4">
+      <button id="btn-lang-toggle" class="flex items-center gap-1.5 hover:opacity-80 transition text-2xl leading-none" title="تغییر زبان">
+        <span id="lang-flag">🇮🇷</span>
+        <span id="lang-label" class="hidden">فارسی</span>
+      </button>
+      <button id="btn-login-to-portal" class="text-[11px] text-white/50 hover:text-white/90 transition">
+        <span id="txt-back-portal">صفحه اصلی</span>
+      </button>
+    </div>
+
+    <!-- Center Login Box -->
+    <main class="flex-1 flex flex-col items-center justify-center px-6 py-8 text-center">
+      <div class="font-latin text-5xl sm:text-6xl font-extrabold tracking-tight mb-5 drop-shadow-[0_0_18px_rgba(255,255,255,0.28)]">AvaChat</div>
+
+      <h1 id="txt-welcome-title" class="text-2xl sm:text-3xl font-bold mb-3">به آوا چت خوش آمدید</h1>
+      <p id="txt-welcome-sub" class="text-sm sm:text-base text-white/80 max-w-sm mb-10 leading-7">
+        تمامی فعالیت های آوا چت مطابق با قوانین جمهوری اسلامی می باشد
+      </p>
+
+      <div class="flex flex-col gap-3.5 w-full max-w-[270px]">
+        <button id="btn-open-member-modal" style="background-color: var(--mc-green);" class="hover:brightness-95 active:scale-[0.98] transition text-white font-bold py-3.5 px-6 rounded-full shadow-lg text-base flex items-center justify-center gap-2">
+          <span id="txt-member-login">ورود اعضاء</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+        </button>
+
+        <button id="btn-open-guest-modal" class="bg-[#222222] hover:bg-[#333] active:scale-[0.98] transition text-white font-bold py-3.5 px-6 rounded-full shadow-lg text-base">
+          <span id="txt-guest-login">ورود مهمان</span>
+        </button>
+
+        <div class="mt-5 text-xs sm:text-sm text-white/85 flex flex-col gap-1">
+          <span id="txt-not-member">هنوز عضو نشده اید؟</span>
+          <button id="btn-open-register-modal" class="text-white hover:text-gray-200 font-bold text-base">
+            <span id="txt-register-now">هم اکنون ثبت نام کنید</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer Links -->
+    <footer class="w-full px-4 py-3 text-center text-[11px] text-white/45 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+      <button data-login-footer="home" class="hover:text-white/80 transition">صفحه اصلی</button>
+      <button data-login-footer="terms" class="hover:text-white/80 transition">شرایط استفاده</button>
+      <button data-login-footer="privacy" class="hover:text-white/80 transition">حریم خصوصی</button>
+      <button data-login-footer="rules" class="hover:text-white/80 transition">قوانین</button>
+      <button data-login-footer="contact" class="hover:text-white/80 transition">تماس با ما</button>
+    </footer>
+  </div>
+
+  <!-- ===================== VIEW 3: PORTAL (avachat.ir) ===================== -->
+  <div id="view-portal" dir="rtl" class="hidden-view portal-bg min-h-screen flex flex-col">
+    <div style="background-color: var(--mc-footer);" class="h-2.5"></div>
+    <div class="max-w-5xl w-full mx-auto px-3 py-3 flex-1">
+      <header class="rounded-t overflow-hidden shadow">
+        <div class="portal-banner h-28 px-6 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-[#124f6e] font-semibold">قدیمی ترین چت روم فارسی (تأسیس ۱۳۸۶)</div>
+            <h1 class="text-3xl font-extrabold text-[#0c354b]">آوا چت</h1>
+          </div>
+          <div class="bg-[#124f6e] text-white font-latin font-bold px-4 py-1.5 rounded">AvaChat</div>
+        </div>
+        <nav style="background-color: var(--mc-navy);" class="px-3 py-2 flex items-center gap-4 text-xs sm:text-sm text-white font-medium">
+          <button id="portal-btn-home-nav" class="text-yellow-300">صفحه اصلی</button>
+          <button id="portal-btn-enter-nav" class="hover:text-yellow-200">ورود به چت‌روم</button>
+        </nav>
+      </header>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 mt-3">
+        <div class="md:col-span-3 bg-white rounded shadow p-4 text-center">
+          <div class="font-bold text-sm mb-3">ورود مستقیم به چت</div>
+          <button id="portal-btn-red" style="background-color: var(--mc-red);" class="w-full text-white font-bold py-2.5 rounded text-sm hover:brightness-95">ورود به چت‌روم</button>
+        </div>
+        <div class="md:col-span-9 bg-white rounded shadow p-5 text-center space-y-3">
+          <p class="text-sm text-gray-700 leading-7">آوا چت قدیمی‌ترین چت روم فارسی ایرانی می‌باشد که در سال ۱۳۸۶ تأسیس شده است.</p>
+          <div style="background-color: var(--mc-charcoal);" class="p-3 rounded">
+            <button id="portal-btn-dark" class="text-lime-400 font-bold text-sm hover:underline">» جهت ورود به آوا چت اینجا کلیک نمایید «</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer style="background-color: var(--mc-footer);" class="text-white text-center text-xs py-3">تمامی حقوق برای وب سایت آوا چت محفوظ است</footer>
+  </div>
+
+  <!-- ===================== MODALS ===================== -->
+
+  <!-- Member Login Modal (Matches screenshot 1000013449) -->
+  <div id="modal-member" class="hidden fixed inset-0 bg-black/55 z-[80] flex items-center justify-center p-4" dir="rtl">
+    <div class="bg-white rounded-lg shadow-2xl max-w-[380px] w-full p-6 text-gray-800 relative">
+      <button data-close="modal-member" class="absolute top-4 left-4 text-gray-700 hover:text-black text-2xl leading-none font-bold">×</button>
+      <h2 class="font-bold text-lg text-gray-900 mt-4 mb-5 text-right">ورود اعضاء</h2>
+      <form id="form-member-login" class="space-y-4">
+        <input id="member-username" type="text" required placeholder="نام کاربری" class="w-full px-3.5 py-3 bg-[#f4f5f6] border border-gray-200 rounded text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#00a8e8]" />
+        <input id="member-password" type="password" required placeholder="رمز عبور" class="w-full px-3.5 py-3 bg-[#f4f5f6] border border-gray-200 rounded text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#00a8e8]" />
+        <button type="submit" style="background-color: #02b0d8;" class="w-full hover:brightness-95 active:scale-[0.99] transition text-white font-bold py-3 rounded text-sm flex items-center justify-center gap-2">
+          <span>ورود اعضاء</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/>
+            <polyline points="10 17 15 12 10 7"/>
+            <line x1="15" y1="12" x2="3" y2="12"/>
+          </svg>
+        </button>
+      </form>
+      <button id="btn-forgot-pass" class="mt-4 text-xs sm:text-sm text-gray-500 hover:text-gray-800 transition text-right block">
+        رمز عبور خود را فراموش کرده اید؟
+      </button>
+    </div>
+  </div>
+
+  <!-- Guest Login Modal -->
+  <div id="modal-guest" class="hidden fixed inset-0 bg-black/65 backdrop-blur-sm z-[80] flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-sm w-full overflow-hidden text-slate-800">
+      <div class="bg-[#222222] text-white px-5 py-3.5 flex items-center justify-between">
+        <h2 class="font-bold text-base">ورود مهمان</h2>
+        <button data-close="modal-guest" class="hover:text-red-300 text-lg leading-none">×</button>
+      </div>
+      <form id="form-guest-login" class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">نام نمایشی (نیک‌نیم)</label>
+          <input id="guest-nickname" type="text" required minlength="2" maxlength="18" placeholder="مثلاً: مسافر_تهران" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#74b20e]/50" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">جنسیت</label>
+            <select id="guest-gender" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none">
+              <option value="male">پسر</option>
+              <option value="female">دختر</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">سن</label>
+            <input id="guest-age" type="number" min="18" max="80" value="23" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none" />
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-[#222222] text-white font-bold py-2.5 rounded-lg hover:bg-[#333] transition text-sm">
+          ورود سریع به‌عنوان مهمان
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Register Modal -->
+  <div id="modal-register" class="hidden fixed inset-0 bg-black/65 backdrop-blur-sm z-[80] flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-sm w-full overflow-hidden text-slate-800">
+      <div style="background-color: var(--mc-green);" class="text-white px-5 py-3.5 flex items-center justify-between">
+        <h2 class="font-bold text-base">عضویت جدید در آوا چت</h2>
+        <button data-close="modal-register" class="hover:text-white/70 text-lg leading-none">×</button>
+      </div>
+      <form id="form-register" class="p-5 space-y-3">
+        <input id="reg-username" type="text" required minlength="2" maxlength="18" placeholder="نام کاربری دلخواه" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#74b20e]/50" />
+        <input id="reg-email" type="email" required placeholder="ایمیل" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#74b20e]/50" />
+        <input id="reg-password" type="password" required minlength="4" placeholder="رمز عبور" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#74b20e]/50" />
+        <button type="submit" style="background-color: var(--mc-green);" class="w-full text-white font-bold py-2.5 rounded-lg hover:brightness-95 transition text-sm">
+          تکمیل ثبت‌نام و ورود
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Docked Private Chat Panel (Matches screenshot) -->
+  <div id="modal-pm" class="hidden fixed inset-x-0 bottom-[42px] z-[65] flex flex-col bg-white shadow-[0_-6px_24px_rgba(0,0,0,0.22)] border-t border-gray-300" style="height: 52dvh;" dir="ltr">
+    <!-- Dark PM Header (#262626) -->
+    <div class="h-[44px] shrink-0 bg-[#262626] text-white px-2.5 sm:px-3.5 flex items-center justify-between gap-2">
+      <!-- Left: Avatar + Name -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="pm-avatar" class="w-8 h-8 rounded-full text-white font-bold text-xs flex items-center justify-center shrink-0 bg-cover bg-center border border-white/20" style="background: linear-gradient(135deg,#3b2f2f,#141111);">A</div>
+        <span id="pm-name" class="font-bold text-sm truncate">کاربر</span>
+        <span id="pm-offline-tag" class="hidden text-[10px] bg-white/15 text-gray-300 px-1.5 py-0.5 rounded">آفلاین</span>
+      </div>
+
+      <!-- Right: Expand, Minimize, Call, Settings, Close -->
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <button type="button" id="pm-btn-expand" class="p-1.5 rounded hover:bg-white/15 transition" title="بزرگنمایی">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+        <button type="button" id="pm-btn-min" class="p-1.5 rounded hover:bg-white/15 transition" title="کوچک کردن">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/></svg>
+        </button>
+        <button type="button" id="pm-btn-call" class="p-1.5 rounded hover:bg-white/15 transition" title="تماس صوتی">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.02l-2.2 2.19z"/></svg>
+        </button>
+        <button type="button" id="pm-btn-gear" class="p-1.5 rounded hover:bg-white/15 transition" title="تنظیمات پیوی">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 00.12-.64l-1.92-3.32a.5.5 0 00-.6-.22l-2.39.96a7.03 7.03 0 00-1.62-.94l-.36-2.54a.5.5 0 00-.49-.41h-3.84a.5.5 0 00-.49.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 00-.6.22L2.74 8.84a.5.5 0 00.12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 00-.12.64l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.41.49.41h3.84c.24 0 .44-.17.49-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .6-.22l1.92-3.32a.5.5 0 00-.12-.64l-2.01-1.58zM12 15.6A3.6 3.6 0 1115.6 12 3.6 3.6 0 0112 15.6z"/></svg>
+        </button>
+        <button type="button" data-close="modal-pm" class="p-1.5 rounded hover:bg-white/15 transition text-lg leading-none font-bold" title="بستن">×</button>
+      </div>
+    </div>
+
+    <!-- Messages Body -->
+    <div id="pm-list" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-2 bg-white text-sm"></div>
+
+    <!-- PM Emoji Picker -->
+    <div id="pm-emoji-panel" class="hidden bg-white border-t border-gray-200 p-2 grid grid-cols-8 gap-1 max-h-[140px] overflow-y-auto custom-scroll shrink-0"></div>
+
+    <!-- Pill Composer (+ Upload, 😊 Emoji, Input, Send) -->
+    <form id="pm-form" class="h-[52px] shrink-0 bg-white border-t border-gray-200 px-2.5 flex items-center gap-1.5">
+      <label class="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-gray-800 rounded-full hover:bg-gray-100 shrink-0 cursor-pointer" title="ارسال تصویر / فایل">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <input id="pm-file-input" type="file" accept="image/*" class="hidden" />
+      </label>
+      <button type="button" id="pm-btn-emoji" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-gray-800 rounded-full hover:bg-gray-100 shrink-0" title="ایموجی">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="9" cy="10" r="1" fill="currentColor"/>
+          <circle cx="15" cy="10" r="1" fill="currentColor"/>
+          <path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <input id="pm-input" type="text" autocomplete="off" placeholder="Type here..." class="flex-1 h-9 bg-[#f2f3f5] rounded-full px-4 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300" />
+      <button type="submit" class="w-9 h-9 flex items-center justify-center text-[#1c1c1c] hover:bg-gray-100 rounded-full shrink-0 transition active:scale-90" title="ارسال">
+        <svg class="w-5 h-5 -rotate-12" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </form>
+  </div>
+
+  <!-- Message Action Menu (when tapping ...) -->
+  <div id="modal-msg-action" class="hidden fixed inset-0 bg-black/40 z-[75] flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-xs rounded-xl shadow-2xl overflow-hidden text-sm divide-y">
+      <button id="act-reply" class="w-full py-3 hover:bg-gray-50 font-medium">↩️ پاسخ (ریپلای)</button>
+      <button id="act-pm" class="w-full py-3 hover:bg-gray-50 font-medium">✉️ ارسال پیام خصوصی</button>
+      <button id="act-mention" class="w-full py-3 hover:bg-gray-50 font-medium">@ منشن کردن</button>
+      <button id="act-mute" class="hidden w-full py-3 hover:bg-amber-50 text-amber-700 font-bold">🔇 میوت / لغو میوت</button>
+      <button id="act-role" class="hidden w-full py-3 hover:bg-purple-50 text-purple-700 font-bold">👑 تغییر نقش کاربر</button>
+      <button id="act-kick" class="hidden w-full py-3 hover:bg-red-50 text-red-600 font-bold">🚫 اخراج از سایت</button>
+      <button data-close="modal-msg-action" class="w-full py-3 text-gray-500 hover:bg-gray-50">بستن</button>
+    </div>
+  </div>
+
+  <!-- ===== RICH PROFILE MODAL (Matches screenshots 1000013445 & 1000013446) ===== -->
+  <div id="modal-profile" class="hidden fixed inset-0 bg-black/60 backdrop-blur-[2px] z-[80] flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white w-full max-w-[420px] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] text-gray-800">
+      <!-- Cover Banner -->
+      <div id="prof-cover" class="relative h-[165px] sm:h-[180px] shrink-0 bg-cover bg-center" style="background: linear-gradient(135deg,#1f2937 0%,#334155 45%,#0f172a 100%);">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/30"></div>
+
+        <!-- Top Controls (👍 on left, camera/eye/× on right) -->
+        <div class="relative z-10 flex items-center justify-between px-3 pt-2.5">
+          <button id="prof-like-btn" class="flex items-center gap-1.5 bg-black/45 hover:bg-black/65 text-white px-2.5 py-1 rounded-full text-xs font-bold font-latin">
+            <span class="w-5 h-5 rounded-full bg-[#00a8e8] flex items-center justify-center text-[11px]">👍</span>
+            <span id="prof-like-count">169</span>
+          </button>
+          <div class="flex items-center gap-1.5">
+            <button id="prof-cover-reset" class="w-7 h-7 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center text-sm font-bold" title="حذف کاور">×</button>
+            <label class="w-7 h-7 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center cursor-pointer" title="تغییر کاور">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4z"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+              <input id="prof-cover-input" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="prof-eye-btn" class="w-7 h-7 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center" title="پیش‌نمایش">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zm0 12.5a5 5 0 110-10 5 5 0 010 10zm0-8a3 3 0 100 6 3 3 0 000-6z"/></svg>
+            </button>
+            <button id="prof-close-x" class="w-7 h-7 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center text-lg leading-none" title="بستن">×</button>
+          </div>
+        </div>
+
+        <!-- Bottom Row: Square Avatar + Rank + Name -->
+        <div class="absolute bottom-3 inset-x-3 z-10 flex items-end gap-3" dir="ltr">
+          <div id="prof-avatar-box" class="relative w-[84px] h-[84px] rounded-xl border-2 border-white shadow-lg overflow-hidden shrink-0 bg-cover bg-center flex items-center justify-center text-white text-3xl font-bold" style="background: linear-gradient(135deg,#3b2f2f,#141111);">
+            <span id="prof-avatar-letter">B</span>
+            <div class="absolute bottom-1 inset-x-1 flex items-center justify-between">
+              <button id="prof-avatar-reset" class="w-6 h-6 rounded-full bg-black/60 hover:bg-black/80 text-white text-xs flex items-center justify-center" title="حذف تصویر">×</button>
+              <label class="w-6 h-6 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center cursor-pointer" title="تغییر آواتار">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4z"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9z"/></svg>
+                <input id="prof-avatar-input" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <div class="text-left pb-1 min-w-0">
+            <div id="prof-rank-line" class="flex items-center gap-1.5 text-xs font-bold text-white/95"></div>
+            <div id="prof-name-display" class="text-xl font-extrabold text-white truncate drop-shadow font-latin">Blank</div>
+            <div id="prof-mood-display" class="text-[11px] text-white/80 truncate mt-0.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs: Account | More -->
+      <div class="px-4 py-2.5 bg-white border-b border-gray-100 flex items-center gap-2 shrink-0" dir="ltr">
+        <button id="ptab-account" class="px-4 py-1.5 rounded-md bg-gray-100 text-gray-900 font-bold text-sm font-latin transition">Account</button>
+        <button id="ptab-more" class="px-4 py-1.5 rounded-md text-gray-600 hover:bg-gray-50 font-semibold text-sm font-latin transition">More</button>
+      </div>
+
+      <!-- Dynamic Body (Tab Menu OR Active Sub-Setting) -->
+      <div id="prof-body" class="flex-1 overflow-y-auto custom-scroll bg-white px-4 py-2">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner-Only Add Custom Emoji / GIF Modal -->
+  <div id="modal-add-emoji" class="hidden fixed inset-0 bg-black/60 backdrop-blur-[2px] z-[85] flex items-center justify-center p-4" dir="rtl">
+    <div class="bg-white w-full max-w-sm rounded-xl shadow-2xl overflow-hidden text-gray-800 flex flex-col max-h-[88vh]">
+      <div class="bg-[#dc2626] text-white px-4 py-3 flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-sm">مدیریت ایموجی و گیف (مدیر اصلی)</h3>
+        <button data-close="modal-add-emoji" class="text-xl leading-none px-1">×</button>
+      </div>
+      <div class="p-4 overflow-y-auto custom-scroll space-y-4">
+        <!-- Add Unicode Emoji -->
+        <form id="form-add-emoji" class="space-y-2.5 pb-3 border-b border-gray-100">
+          <div class="text-xs font-bold text-gray-700">افزودن ایموجی متنی</div>
+          <div class="flex gap-2">
+            <input id="new-emoji-char" type="text" required maxlength="8" placeholder="مثلاً: 🥰 یا 🔥" class="flex-1 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none" />
+            <select id="new-emoji-cat" class="bg-gray-100 border border-gray-200 rounded-lg px-2 py-2 text-xs">
+              <option value="smileys">شکلک</option>
+              <option value="food">غذا</option>
+              <option value="animals">حیوانات</option>
+              <option value="stickers">استیکر</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full bg-[#1c1c1c] hover:bg-black text-white py-2 rounded-lg text-xs font-bold transition">افزودن ایموجی</button>
+        </form>
+
+        <!-- Add GIF / Image Sticker (file upload only, no link required) -->
+        <div class="space-y-2.5 pb-3 border-b border-gray-100">
+          <div class="text-xs font-bold text-gray-700">افزودن گیف یا استیکر (فقط فایل)</div>
+          <input id="new-gif-name" type="text" maxlength="20" placeholder="نام کوتاه گیف (اختیاری)" class="w-full bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none" />
+          <label class="block w-full text-center py-3 px-3 rounded-lg border-2 border-dashed border-[#00a8e8]/50 bg-sky-50/60 hover:bg-sky-100/70 text-xs font-bold text-[#0369a1] cursor-pointer transition">
+            <span>📎 انتخاب فایل GIF / PNG / WebP و افزودن فوری</span>
+            <input id="new-gif-file" type="file" accept="image/gif,image/png,image/webp,image/jpeg" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Custom & Built-in Items List (Owner can delete any emoji or GIF) -->
+        <div class="space-y-3">
+          <div>
+            <div class="text-xs font-bold text-gray-700 mb-2">ایموجی‌ها و گیف‌های اضافه‌شده</div>
+            <div id="custom-emoji-manage-list" class="space-y-1.5 max-h-28 overflow-y-auto custom-scroll text-xs"></div>
+          </div>
+          <div class="border-t border-gray-100 pt-2.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-gray-700">حذف ایموجی‌های پیش‌فرض</span>
+              <button type="button" id="btn-restore-builtins" class="text-[11px] text-[#00a8e8] hover:underline font-semibold">بازگردانی همه</button>
+            </div>
+            <div id="builtin-emoji-manage-grid" class="grid grid-cols-7 gap-1 max-h-32 overflow-y-auto custom-scroll"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Info / Wall / News / Leaderboard Modal -->
+  <div id="modal-sheet" class="hidden fixed inset-0 bg-black/50 z-[70] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
+      <div class="bg-[#1c1c1c] text-white px-4 py-3 flex items-center justify-between">
+        <h3 id="sheet-title" class="font-bold text-sm">عنوان</h3>
+        <button data-close="modal-sheet" class="text-xl leading-none px-1">×</button>
+      </div>
+      <div id="sheet-body" class="flex-1 overflow-y-auto custom-scroll p-4 text-sm text-gray-800 space-y-3"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Supabase Connection ----------
+      const SUPABASE_URL = 'https://uolpebundmvmqryyjaqs.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_DYVwrpUw2B2DUMmHzwanvg_CUG88Ni4';
+      let sb = null;
+      let sbReady = false;
+      try {
+        if (window.supabase && window.supabase.createClient) {
+          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+          sbReady = true;
+        }
+      } catch (e) {
+        sbReady = false;
+      }
+
+      async function sbSyncProfile(u) {
+        if (!sbReady || !u) return;
+        try {
+          await sb.from('profiles').upsert({
+            id: u.id,
+            username: u.name,
+            rank: u.rank,
+            avatar_color: u.avatar,
+            avatar_img: u.avatarImg || null,
+            cover_img: u.coverImg || null,
+            bio: u.bio || '',
+            mood: u.mood || '',
+            name_color: u.nameColor || '#222222',
+            font_color: u.fontColor || '#222222',
+            font_bold: !!u.fontBold,
+            age: u.age || 22,
+            city: u.city || 'ایران',
+            gender: u.gender || 'پسر',
+            score: u.score || 0,
+            likes: u.likes || 0,
+            muted: !!u.muted,
+            banned: false,
+            is_online: true,
+            updated_at: new Date().toISOString()
+          });
+        } catch (e) {}
+      }
+
+      async function sbLoadRoomMessages(roomId) {
+        if (!sbReady) return;
+        try {
+          const { data, error } = await sb.from('messages')
+            .select('*')
+            .eq('room_id', roomId)
+            .order('created_at', { ascending: true })
+            .limit(100);
+          if (error || !data) return;
+          const topic = (state.messages[roomId] || []).find(m => m.type === 'topic');
+          const mapped = data.map(row => ({
+            id: String(row.id),
+            userId: row.user_id,
+            author: row.author,
+            rank: row.rank,
+            avatar: row.avatar_color || 'linear-gradient(135deg,#124f6e,#0f172a)',
+            avatarImg: row.avatar_img || null,
+            letter: (row.author || '?').charAt(0).toUpperCase(),
+            ts: new Date(row.created_at).getTime(),
+            time: new Date(row.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+            nameColor: row.name_color || '#222222',
+            color: row.color || '#222222',
+            bold: !!row.bold,
+            type: row.type || 'text',
+            text: row.text || '',
+            media: row.media || null,
+            image: row.media || null,
+            duration: row.duration || null,
+            reply: row.reply_json || null
+          }));
+          const prevList = state.messages[roomId] || [];
+          const nowTs = Date.now();
+          // Keep freshly sent local messages (<20s old) that aren't in DB snapshot yet so they NEVER vanish!
+          const pendingLocal = prevList.filter(m =>
+            String(m.id).startsWith('my-') &&
+            m.ts && (nowTs - m.ts) < 20000 &&
+            !mapped.some(r => r.userId === m.userId && r.text === m.text)
+          );
+          const merged = [...mapped, ...pendingLocal];
+          const nextList = topic ? [topic, ...merged] : merged;
+          const prevSig = prevList.map(m => m.id + ':' + (m.text || '')).join('|');
+          const nextSig = nextList.map(m => m.id + ':' + (m.text || '')).join('|');
+          if (prevSig !== nextSig) {
+            state.messages[roomId] = nextList;
+            enforcePublicCleanup(roomId);
+            if (state.currentRoom === roomId) renderStream();
+          }
+        } catch (e) {}
+      }
+
+      async function sbSendMessage(roomId, msgObj) {
+        if (!sbReady) return;
+        try {
+          const { data, error } = await sb.from('messages').insert({
+            room_id: roomId,
+            user_id: msgObj.userId || USERS[0].id,
+            author: msgObj.author,
+            rank: msgObj.rank,
+            avatar_color: msgObj.avatar,
+            avatar_img: msgObj.avatarImg || null,
+            name_color: msgObj.nameColor || '#222222',
+            color: msgObj.color || '#222222',
+            bold: !!msgObj.bold,
+            type: msgObj.type || 'text',
+            text: msgObj.text || '',
+            media: msgObj.media || msgObj.image || null,
+            duration: msgObj.duration || null,
+            reply_json: msgObj.reply || null
+          }).select().single();
+          if (error) {
+            console.warn('Supabase message insert error:', error.message);
+          } else if (data && msgObj) {
+            msgObj.id = String(data.id);
+          }
+        } catch (e) {}
+      }
+
+      async function sbLoadProfiles() {
+        if (!sbReady) return;
+        try {
+          const { data, error } = await sb.from('profiles').select('*');
+          if (error || !data) return;
+          const meId = USERS[0].id;
+          const others = data.filter(p => p.id !== meId && !p.banned).map(p => ({
+            id: p.id,
+            name: p.username,
+            rank: p.rank,
+            avatar: p.avatar_color || 'linear-gradient(135deg,#124f6e,#0f172a)',
+            avatarImg: p.avatar_img || null,
+            letter: (p.username || '?').charAt(0).toUpperCase(),
+            online: !!p.is_online,
+            staff: p.rank === 'owner' || p.rank === 'master',
+            isFriend: false,
+            score: p.score || 0,
+            likes: p.likes || 0,
+            muted: !!p.muted,
+            nameColor: p.name_color || '#222222'
+          }));
+          USERS.splice(1, USERS.length - 1, ...others);
+          renderUsersDrawer();
+        } catch (e) {}
+      }
+
+      let sbChannel = null;
+      function sbSubscribeRealtime() {
+        if (!sbReady || sbChannel) return;
+        try {
+          sbChannel = sb.channel('avachat-live')
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
+              const row = payload.new;
+              if (!row || row.user_id === USERS[0].id) return;
+              if (!state.messages[row.room_id]) state.messages[row.room_id] = [];
+              state.messages[row.room_id].push({
+                id: String(row.id),
+                userId: row.user_id,
+                author: row.author,
+                rank: row.rank,
+                avatar: row.avatar_color || 'linear-gradient(135deg,#124f6e,#0f172a)',
+                avatarImg: row.avatar_img || null,
+                letter: (row.author || '?').charAt(0).toUpperCase(),
+                ts: new Date(row.created_at || Date.now()).getTime(),
+                time: stamp(),
+                nameColor: row.name_color || '#222222',
+                color: row.color || '#222222',
+                bold: !!row.bold,
+                type: row.type || 'text',
+                text: row.text || '',
+                media: row.media || null,
+                image: row.media || null,
+                duration: row.duration || null,
+                reply: row.reply_json || null
+              });
+              enforcePublicCleanup(row.room_id);
+              if (state.currentRoom === row.room_id) renderStream();
+            })
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
+              sbLoadProfiles();
+            })
+            .subscribe();
+        } catch (e) {}
+      }
+
+
+      // ---------- Profile Persistence & Auto-Cleanup Rules ----------
+      const PUBLIC_MAX_MSGS = 30;
+      const PUBLIC_TTL_MS = 30 * 60 * 1000; // 30 minutes
+      const PM_TTL_MS = 60 * 60 * 1000;     // 1 hour (non-owner PMs only)
+      const OWNER_ID_PREFIX = 'u_that_one';
+
+      function isOwnerIdOrName(id, name) {
+        const lid = String(id || '').toLowerCase();
+        const lname = String(name || '').toLowerCase();
+        return lid === OWNER_ID_PREFIX || lname === 'that one';
+      }
+
+      function saveMyProfileLocal() {
+        try {
+          const me = USERS[0];
+          const key = 'avachat_profile_' + me.name.trim().toLowerCase();
+          localStorage.setItem(key, JSON.stringify({
+            name: me.name,
+            rank: me.rank,
+            avatar: me.avatar,
+            avatarImg: me.avatarImg || null,
+            coverImg: me.coverImg || null,
+            letter: me.letter,
+            bio: me.bio || '',
+            mood: me.mood || '',
+            nameColor: me.nameColor || '#222222',
+            fontColor: me.fontColor || '#222222',
+            fontBold: !!me.fontBold,
+            age: me.age || 23,
+            city: me.city || 'تهران',
+            gender: me.gender || 'پسر',
+            email: me.email || '',
+            likes: me.likes || 0,
+            score: me.score || 0,
+            sounds: me.sounds !== false,
+            allowPM: me.allowPM !== false
+          }));
+        } catch (e) {}
+      }
+
+      async function loadMyProfileSaved(username) {
+        const key = 'avachat_profile_' + username.trim().toLowerCase();
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+        if (saved && USERS[0].rank !== 'guest') {
+          Object.assign(USERS[0], saved);
+        }
+        if (sbReady) {
+          try {
+            const { data } = await sb.from('profiles')
+              .select('*')
+              .ilike('username', username.trim())
+              .maybeSingle();
+            if (data) {
+              USERS[0].avatar = data.avatar_color || USERS[0].avatar;
+              USERS[0].avatarImg = data.avatar_img || USERS[0].avatarImg;
+              USERS[0].coverImg = data.cover_img || USERS[0].coverImg;
+              USERS[0].bio = data.bio || USERS[0].bio;
+              USERS[0].mood = data.mood || USERS[0].mood;
+              USERS[0].nameColor = data.name_color || USERS[0].nameColor;
+              USERS[0].fontColor = data.font_color || USERS[0].fontColor;
+              USERS[0].fontBold = !!data.font_bold;
+              USERS[0].age = data.age || USERS[0].age;
+              USERS[0].city = data.city || USERS[0].city;
+              USERS[0].gender = data.gender || USERS[0].gender;
+              USERS[0].likes = data.likes || USERS[0].likes;
+              USERS[0].score = data.score || USERS[0].score;
+              USERS[0].muted = !!data.muted;
+              if (data.rank && username.trim().toLowerCase() !== 'that one') {
+                USERS[0].rank = data.rank;
+              }
+            }
+          } catch (e) {}
+        }
+        syncProfileHeader();
+        syncAvatarDropdown();
+        syncOwnerEmojiBtn();
+        renderUsersDrawer();
+      }
+
+      function enforcePublicCleanup(roomId) {
+        const arr = state.messages[roomId];
+        if (!arr) return;
+        const now = Date.now();
+        const topic = arr.find(m => m.type === 'topic');
+        let msgs = arr.filter(m => m.type !== 'topic');
+        // 1. Remove messages older than 30 minutes
+        msgs = msgs.filter(m => !m.ts || (now - m.ts) < PUBLIC_TTL_MS);
+        // 2. Cap at max 30 messages (keep newest 30)
+        if (msgs.length > PUBLIC_MAX_MSGS) {
+          msgs = msgs.slice(msgs.length - PUBLIC_MAX_MSGS);
+        }
+        const changed = (topic ? 1 : 0) + msgs.length !== arr.length;
+        state.messages[roomId] = topic ? [topic, ...msgs] : msgs;
+        if (changed && state.currentRoom === roomId) renderStream();
+        if (sbReady) {
+          try {
+            const cutoff = new Date(now - PUBLIC_TTL_MS).toISOString();
+            sb.from('messages').delete().eq('room_id', roomId).lt('created_at', cutoff).then(() => {});
+          } catch (e) {}
+        }
+      }
+
+      function enforcePMCleanup() {
+        const now = Date.now();
+        const me = USERS[0];
+        Object.keys(state.pmData).forEach(otherId => {
+          const involvesOwner = isOwnerIdOrName(me.id, me.name) || isOwnerIdOrName(otherId, '');
+          if (involvesOwner) return; // Owner PMs are NEVER deleted!
+          state.pmData[otherId] = (state.pmData[otherId] || []).filter(m => !m.ts || (now - m.ts) < PM_TTL_MS);
+        });
+        if (sbReady && !isOwnerIdOrName(me.id, me.name)) {
+          try {
+            const cutoff = new Date(now - PM_TTL_MS).toISOString();
+            sb.from('private_messages')
+              .delete()
+              .lt('created_at', cutoff)
+              .neq('from_id', OWNER_ID_PREFIX)
+              .neq('to_id', OWNER_ID_PREFIX)
+              .then(() => {});
+          } catch (e) {}
+        }
+      }
+
+      setInterval(() => {
+        enforcePublicCleanup(state.currentRoom);
+        enforcePMCleanup();
+      }, 30000);
+
+      // Auto-sync messages & online users every 3s without needing manual page refresh
+      setInterval(() => {
+        if (!$('view-chat').classList.contains('hidden-view')) {
+          sbLoadRoomMessages(state.currentRoom);
+          sbLoadProfiles();
+          if (state.pmTarget && !$('modal-pm').classList.contains('hidden')) sbLoadPMs(state.pmTarget.id);
+        }
+      }, 3000);
+
+      
+      async function sbLoadPMs(otherId) {
+        if (!sbReady || !otherId) return;
+        try {
+          const meId = USERS[0].id;
+          const { data, error } = await sb.from('private_messages')
+            .select('*')
+            .or(`and(from_id.eq.${meId},to_id.eq.${otherId}),and(from_id.eq.${otherId},to_id.eq.${meId})`)
+            .order('created_at', { ascending: true })
+            .limit(100);
+          if (error || !data) return;
+          state.pmData[otherId] = data.map(row => ({
+            me: row.from_id === meId,
+            text: row.text || '',
+            ts: new Date(row.created_at).getTime(),
+            time: new Date(row.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+          }));
+          enforcePMCleanup();
+          if (state.pmTarget && state.pmTarget.id === otherId && !$('modal-pm').classList.contains('hidden')) {
+            renderPMList();
+          }
+        } catch (e) {}
+      }
+
+      async function sbLoadCustomEmojis() {
+        if (!sbReady) return;
+        try {
+          const { data } = await sb.from('custom_emojis').select('*').order('created_at', { ascending: false });
+          if (data && data.length) {
+            customEmojis = data.map(r => ({ id: 'sb-' + r.id, type: r.type, char: r.char, src: r.src, name: r.name, cat: r.cat || 'stickers' }));
+            saveCustomEmojis();
+            renderEmojiGrid();
+          }
+        } catch (e) {}
+      }
+
+      async function sbDeleteGuestMessages(userId) {
+        if (!sbReady || !userId) return;
+        try {
+          await sb.from('messages').delete().eq('user_id', userId);
+        } catch (e) {}
+      }
+
+      // ---------- Data matching screenshots ----------
+      const ROOMS = [
+        { id: 'main', name: 'اتاق اصلی آوا چت', sub: 'Welcome To AvaChat', count: 0, iconType: 'globe' },
+        { id: '30plus', name: 'اتاق افراد بالاي +30', sub: 'Welcome To AvaChat', count: 0, iconType: 'globe' },
+        { id: 'youth', name: 'اتاق جوانان - نوجوانان', sub: 'Welcome To AvaChat', count: 0, iconType: 'globe' },
+        { id: 'vip', name: 'اتاق VIP', sub: 'Welcome To AvaChat', count: 0, iconType: 'diamond' },
+        { id: 'old', name: 'اتاق کاربران قدیمی', sub: 'اتاق مخصوص کاربران قدیمی آوا چت', count: 0, iconType: 'user' },
+        { id: 'game', name: 'اتاق بازی', sub: 'اتاق بازی', count: 0, iconType: 'user' },
+        { id: 'tabriz', name: 'اتاق تبریز', sub: 'اتاق مخصوص کاربران ترک زبان', count: 0, iconType: 'user' },
+        { id: 'joke', name: 'اتاق شوخی', sub: 'Welcome To AvaChat', count: 0, iconType: 'globe' }
+      ];
+
+      const RANKS = {
+        owner:  { id: 'owner',  order: 1, label: 'مدیر اصلی', en: 'Owner',  color: '#dc2626', badgeBg: '#fee2e2', badgeText: '#b91c1c' },
+        master: { id: 'master', order: 2, label: 'مستر',      en: 'Master', color: '#eab308', badgeBg: '#fef9c3', badgeText: '#a16207' },
+        vip:    { id: 'vip',    order: 3, label: 'وی ای پی',  en: 'VIP',    color: '#00a8e8', badgeBg: '#e0f2fe', badgeText: '#0369a1' },
+        user:   { id: 'user',   order: 4, label: 'کاربر',     en: 'User',   color: '#16a34a', badgeBg: '#dcfce7', badgeText: '#15803d' },
+        guest:  { id: 'guest',  order: 5, label: 'مهمان',     en: 'Guest',  color: '#9ca3af', badgeBg: '#f3f4f6', badgeText: '#4b5563' }
+      };
+
+      // Supabase-ready: load real users from your Supabase table here
+      const USERS = [
+        { id: 'me', name: 'That one', rank: 'owner', avatar: 'linear-gradient(135deg,#991b1b,#1f2937)', avatarImg: null, coverImg: null, letter: 'T', online: true, staff: true, isFriend: false, score: 0, likes: 0, liked: false, age: 23, gender: 'پسر', city: 'تهران', email: '', bio: 'مدیر اصلی آوا چت', mood: '', nameColor: '#b91c1c', fontColor: '#222222', fontBold: false, sounds: true, allowPM: true, muted: false, lang: 'فارسی / ایران' }
+      ];
+
+      const EMOJI_CATS = {
+        smileys: ['😀','😁','😂','🤣','😃','😄','😅','😆','😉','😊','😋','😎','😍','😘','🥰','😗','😙','😚','🙂','🤗','🤩','🤔','🤨','😐','😑','😶','🙄','😏','😣','😥','😮','🤐','😯','😪','😫','😴','😌','😛','😜','😝','🤤','😒','😓','😔','😕','🙃','🤑','😲','🙁','😖','😞','😟','😤','😢','😭','😦','😧','😨','😩','🤯','😬','😰','😱','🥵','🥶','😳','🤪','😵','😡','😠','🤬','😷','🤒','🤕','🤢','🤮','🤧','😇','🥳','🥺'],
+        food: ['🍕','🍔','🍟','🌭','🍿','🧂','🥓','🥚','🍳','🧇','🥞','🧈','🍞','🥐','🥨','🥯','🥖','🧀','🥗','🥙','🥪','🌮','🌯','🍝','🍜','🍲','🍛','🍣','🍱','🥟','🍤','🍙','🍚','🍧','🍨','🍦','🥧','🧁','🍰','🎂','🍮','🍭','🍬','🍫','🍩','🍪','☕','🍵','🥤'],
+        animals: ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐜','🐢','🐍','🦎','🦖','🐙','🦑','🦐','🦀','🐡','🐠','🐟','🐬','🐳','🦈','🐊'],
+        stickers: ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','💔','❣️','💕','💞','💓','💗','💖','💘','💝','🔥','✨','🌟','💫','🎉','🎊','🌹','💐','👍','👎','👏','🙌','🙏','🤝','✌️','💪']
+      };
+
+      const state = {
+        currentRoom: 'joke',
+        emojiCat: 'smileys',
+        replyTarget: null,
+        selectedMsg: null,
+        pmTarget: null,
+        pmData: {},
+        topicDismissed: {},
+        radioPlaying: false,
+        voiceTimer: null,
+        voiceSec: 0,
+        usersTab: 'online',
+        newsUnread: true,
+        kickedNames: [],
+        wallPosts: [],
+        messages: {}
+      };
+
+      // Clean initial rooms (Topic banner only; connect Supabase messages table here)
+      ROOMS.forEach(r => {
+        state.messages[r.id] = [];
+      });
+
+      function $(id) { return document.getElementById(id); }
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+      }
+
+      function stamp() {
+        const d = new Date();
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        return `${dd}/${mm} ${hh}:${mi}`;
+      }
+
+      function toast(msg) {
+        const el = document.createElement('div');
+        el.className = 'bg-[#1c1c1c]/95 text-white text-xs px-3.5 py-2 rounded-full shadow-lg anim-msg';
+        el.textContent = msg;
+        $('toast-box').appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s';
+          setTimeout(() => el.remove(), 260);
+        }, 2200);
+      }
+
+      function rankSvg(rank) {
+        if (rank === 'owner') {
+          return `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="#dc2626" title="مدیر اصلی"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.3 6.8 18.1l1-5.8-4.3-4.1 5.9-.9L12 2z"/></svg>`;
+        }
+        if (rank === 'master') {
+          return `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="#eab308" title="مستر"><path d="M3 18h18v2H3v-2zm0-3l3-8 6 4 6-4 3 8H3z"/></svg>`;
+        }
+        if (rank === 'minimaster') {
+          return `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="#8b5cf6" title="مینی مستر"><path d="M12 2l7 3v6c0 5-3.5 9.5-7 11-3.5-1.5-7-6-7-11V5l7-3zm0 5.5l-1.2 2.4-2.6.4 1.9 1.8-.4 2.6L12 13.5l2.3 1.2-.4-2.6 1.9-1.8-2.6-.4L12 7.5z"/></svg>`;
+        }
+        if (rank === 'vip' || rank === 'diamond') {
+          return `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="#67c7e8" title="وی ای پی"><path d="M12 21L2 9l4-5h12l4 5-10 12z"/><path d="M6 4l6 17 6-17" fill="#b8eaf5" opacity="0.55"/></svg>`;
+        }
+        if (rank === 'user') {
+          return `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="#16a34a" title="کاربر"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`;
+        }
+        return `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="#9ca3af" title="مهمان"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`;
+      }
+
+      function rankBadge(rank) {
+        const r = RANKS[rank] || RANKS.user;
+        return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0" style="background:${r.badgeBg}; color:${r.badgeText};">${rankSvg(rank)}${r.label}</span>`;
+      }
+
+      function roomMetaIcon(type) {
+        if (type === 'globe') {
+          return `<svg class="w-4 h-4 text-[#0b588e]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>`;
+        }
+        if (type === 'diamond') {
+          return `<svg class="w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21L2 9l4-5h12l4 5-10 12z"/></svg>`;
+        }
+        return `<svg class="w-4 h-4 text-[#042b38]" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10" fill="#042b38"/><path d="M12 7a2.5 2.5 0 100 5 2.5 2.5 0 000-5zm-4.5 9.5c0-2 3-3 4.5-3s4.5 1 4.5 3" fill="#fff"/></svg>`;
+      }
+
+      // ---------- View Switching ----------
+      function showView(v) {
+        ['view-chat', 'view-login', 'view-portal'].forEach(id => $(id).classList.add('hidden-view'));
+        $('view-' + v).classList.remove('hidden-view');
+        if (v === 'chat') renderStream();
+      }
+
+      // ---------- Render Chat Stream ----------
+      function renderStream() {
+        const list = state.messages[state.currentRoom] || [];
+        const stream = $('chat-stream');
+        const room = ROOMS.find(r => r.id === state.currentRoom) || ROOMS[0];
+        $('dd-current-room').textContent = room.name;
+
+        stream.innerHTML = list.map(m => {
+          if (m.type === 'topic') {
+            if (state.topicDismissed[state.currentRoom]) return '';
+            return `
+              <div class="relative px-3.5 py-3 flex items-center gap-3" style="background-color: var(--mc-topic-bg);">
+                <button data-dismiss-topic="1" class="absolute top-2 right-2.5 text-gray-700 hover:text-black text-base font-bold leading-none">×</button>
+                <div class="w-11 h-11 rounded-full bg-white/70 flex items-center justify-center shrink-0 relative">
+                  <svg class="w-7 h-7 text-gray-400" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                  <span class="absolute top-0.5 right-2.5 w-4 h-4 rounded-full bg-amber-400 text-[#1c1c1c] text-[10px] font-extrabold flex items-center justify-center">!</span>
+                </div>
+                <div class="min-w-0 flex-1 pl-5 text-right">
+                  <div class="text-sm font-bold text-gray-900 font-latin leading-tight">${m.title}</div>
+                  <div class="text-[13px] text-gray-800 mt-0.5">${esc(m.text)}</div>
+                  <button data-open-upgrade="1" class="text-[12px] text-amber-600 underline font-latin mt-0.5 hover:text-amber-700">${esc(m.linkText)}</button>
+                </div>
+              </div>
+            `;
+          }
+
+          const replyHtml = m.reply ? `
+            <div class="inline-flex items-center gap-2 bg-[#f2f2f2] rounded-md px-2.5 py-1.5 my-1 max-w-full">
+              <div class="w-7 h-7 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0" style="background:${m.reply.avatar};">${esc(m.reply.letter)}</div>
+              <div class="min-w-0 leading-tight text-right">
+                <div class="text-[11px] font-bold text-gray-800">${esc(m.reply.author)}</div>
+                <div class="text-[11px] text-gray-500 truncate">${esc(m.reply.text)}</div>
+              </div>
+            </div>
+          ` : '';
+
+          let bodyHtml = `<div dir="auto" class="text-[14px] leading-relaxed break-words" style="color:${m.color || '#222'}; font-weight:${m.bold ? '700' : '400'};">${esc(m.text)}</div>`;
+          if (m.type === 'image') {
+            bodyHtml = `<img src="${m.image}" alt="image" class="max-w-[230px] rounded-lg border border-gray-200 mt-1" />`;
+          } else if (m.type === 'gif') {
+            bodyHtml = `<img src="${m.image}" alt="${esc(m.text || 'gif')}" class="max-w-[140px] max-h-[140px] rounded-lg mt-1 object-contain" />`;
+          } else if (m.type === 'video') {
+            bodyHtml = `<div class="mt-1"><video src="${m.media}" controls class="max-w-[260px] rounded-lg border border-gray-200 bg-black"></video>${m.text ? `<div class="text-[11px] text-gray-500 mt-0.5">${esc(m.text)}</div>` : ''}</div>`;
+          } else if (m.type === 'audio') {
+            bodyHtml = `<div class="mt-1 bg-gray-50 border border-gray-200 rounded-xl p-2 max-w-[260px]"><div class="text-[11px] font-bold text-gray-700 mb-1 truncate">🎵 ${esc(m.text || 'آهنگ')}</div><audio src="${m.media}" controls class="w-full h-8"></audio></div>`;
+          } else if (m.type === 'voice') {
+            bodyHtml = `
+              <div class="inline-flex items-center gap-2 bg-[#f2f3f5] border border-gray-200 rounded-full px-3 py-1.5 mt-1">
+                <span class="text-xs">▶️</span>
+                <span class="flex items-center gap-0.5 h-3.5">
+                  <span class="w-[3px] h-2 bg-gray-600 rounded"></span>
+                  <span class="w-[3px] h-3.5 bg-gray-600 rounded"></span>
+                  <span class="w-[3px] h-2.5 bg-gray-600 rounded"></span>
+                  <span class="w-[3px] h-3 bg-gray-600 rounded"></span>
+                  <span class="w-[3px] h-1.5 bg-gray-600 rounded"></span>
+                </span>
+                <span class="text-[11px] font-latin text-gray-600 font-semibold">${esc(m.duration)}</span>
+              </div>`;
+          }
+
+          return `
+            <div class="px-3 py-2.5 flex items-start gap-2.5 hover:bg-gray-50/70 transition anim-msg">
+              <div class="w-10 h-10 rounded-full text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm mt-0.5" style="background:${m.avatar};">
+                ${esc(m.letter || m.author.charAt(0))}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1 min-w-0">
+                    ${rankSvg(m.rank)}
+                    <span class="text-[13px] font-bold truncate" style="color:${m.nameColor || '#222'};">${esc(m.author)}</span>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0 text-[11px] text-gray-400 font-latin">
+                    <span>${m.time}</span>
+                    <button data-msg-menu="${m.id}" class="text-gray-400 hover:text-gray-700 px-1 font-bold leading-none">...</button>
+                  </div>
+                </div>
+                ${replyHtml}
+                ${bodyHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Wire topic close & upgrade
+        const dt = stream.querySelector('[data-dismiss-topic]');
+        if (dt) dt.addEventListener('click', () => { state.topicDismissed[state.currentRoom] = true; renderStream(); });
+        const up = stream.querySelector('[data-open-upgrade]');
+        if (up) up.addEventListener('click', () => openSheet('خرید درجات کاربری', '<p class="leading-7 text-gray-700">برای دریافت نشان <strong>الماس VIP</strong> و دسترسی به اتاق‌های ویژه می‌توانید از این بخش اقدام کنید.</p>'));
+
+        // Wire ... action buttons
+        stream.querySelectorAll('[data-msg-menu]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedMsg = list.find(x => x.id === btn.dataset.msgMenu);
+            if (state.selectedMsg) {
+              const target = USERS.find(x => x.id === state.selectedMsg.userId);
+              const isOther = state.selectedMsg.userId !== 'me';
+              const isOwnerTarget = target && target.rank === 'owner';
+              $('act-mute').classList.toggle('hidden', !(canMute() && isOther && !isOwnerTarget));
+              $('act-role').classList.toggle('hidden', !(USERS[0].rank === 'owner' && isOther));
+              $('act-kick').classList.toggle('hidden', !(USERS[0].rank === 'owner' && isOther));
+              $('modal-msg-action').classList.remove('hidden');
+            }
+          });
+        });
+
+        stream.scrollTop = stream.scrollHeight;
+      }
+
+      // ---------- Render Rooms Overlay (Screenshot 1) ----------
+      function renderRoomsList() {
+        const q = $('rooms-search-input').value.trim().toLowerCase();
+        const filtered = ROOMS.filter(r => r.name.toLowerCase().includes(q) || r.sub.toLowerCase().includes(q));
+        $('rooms-overlay-list').innerHTML = filtered.map(r => `
+          <button data-enter-room="${r.id}" class="w-full py-3 flex items-center justify-between gap-3 hover:bg-gray-50 transition text-left">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-12 h-12 rounded-md flex items-center justify-center shrink-0" style="background-color: var(--mc-room-icon);">
+                <svg class="w-7 h-7 text-[#68d3f7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                  <path d="M3 11.5L12 4l9 7.5"/>
+                  <path d="M5 10.5V20h14v-9.5"/>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[15px] font-bold text-gray-900 truncate">${esc(r.name)}</div>
+                <div class="text-[12px] text-gray-500 truncate mt-0.5">${esc(r.sub)}</div>
+                <div class="mt-1">${roomMetaIcon(r.iconType)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 text-sm font-bold text-gray-800 font-latin shrink-0">
+              <span>${r.id === state.currentRoom ? USERS.length : r.count}</span>
+              <svg class="w-4 h-4 text-gray-400" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 4a3 3 0 110 6 3 3 0 010-6zm0 13.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+            </div>
+          </button>
+        `).join('');
+
+        $('rooms-overlay-list').querySelectorAll('[data-enter-room]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.currentRoom = btn.dataset.enterRoom;
+            $('rooms-overlay').classList.add('hidden');
+            state.replyTarget = null;
+            $('reply-bar').classList.add('hidden');
+            renderStream();
+            try {
+              const ss = JSON.parse(localStorage.getItem('avachat_session') || 'null');
+              if (ss) { ss.room = state.currentRoom; localStorage.setItem('avachat_session', JSON.stringify(ss)); }
+            } catch (e) {}
+            sbLoadRoomMessages(state.currentRoom);
+            toast(`وارد ${ROOMS.find(x => x.id === state.currentRoom).name} شدید`);
+          });
+        });
+      }
+
+      // ---------- Render Users Drawer (Screenshot 3) ----------
+      function renderUsersDrawer() {
+        const q = $('users-search-input').value.trim().toLowerCase();
+        let list = USERS.filter(u => u.name.toLowerCase().includes(q));
+        if (state.usersTab === 'friends') {
+          list = list.filter(u => u.isFriend);
+          $('drawer-list-label').textContent = 'Friends';
+        } else {
+          $('drawer-list-label').textContent = 'Online';
+        }
+        // Sort online users first, offline users below; within each group by rank order
+        list.sort((a, b) => {
+          if (a.online !== b.online) return a.online ? -1 : 1;
+          return (RANKS[a.rank]?.order || 99) - (RANKS[b.rank]?.order || 99);
+        });
+        $('drawer-online-badge').textContent = state.usersTab === 'friends' ? list.length : list.filter(u => u.online).length;
+
+        // Active tab highlight
+        $('utab-online').className = state.usersTab === 'online'
+          ? 'w-12 h-full flex items-center justify-center bg-gray-100 text-gray-800 border-b-2 border-gray-700'
+          : 'w-12 h-full flex items-center justify-center text-gray-500 hover:bg-gray-50 border-b-2 border-transparent';
+        $('utab-staff').className = state.usersTab === 'friends'
+          ? 'w-12 h-full flex items-center justify-center bg-gray-100 text-gray-800 border-b-2 border-gray-700'
+          : 'w-12 h-full flex items-center justify-center text-gray-500 hover:bg-gray-50 border-b-2 border-transparent';
+
+        $('drawer-users-list').innerHTML = list.map(u => `
+          <div class="w-full py-2 px-1 flex items-center justify-between gap-2 hover:bg-gray-50 rounded-lg transition ${u.online ? '' : 'opacity-45 grayscale'}">
+            <button data-drawer-user="${u.id}" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+              <div class="relative shrink-0">
+                <div class="w-10 h-10 rounded-full text-white font-bold text-sm flex items-center justify-center shadow-sm bg-cover bg-center" style="${u.avatarImg ? `background-image:url(${u.avatarImg});` : `background:${u.avatar};`}">${u.avatarImg ? '' : esc(u.letter)}</div>
+                ${u.online ? '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white absolute bottom-0 right-0"></span>' : '<span class="w-2.5 h-2.5 rounded-full bg-gray-400 border-2 border-white absolute bottom-0 right-0"></span>'}
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-bold truncate" style="color:${u.online ? (u.nameColor || '#111') : '#6b7280'};">${esc(u.name)}</div>
+                ${u.online ? '' : '<div class="text-[10px] text-gray-400 leading-tight">آفلاین</div>'}
+              </div>
+            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${u.id !== 'me' ? `<button data-toggle-friend="${u.id}" class="text-xs px-1.5 py-0.5 rounded border ${u.isFriend ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-gray-200 text-gray-400 hover:text-gray-700'}" title="${u.isFriend ? 'حذف از دوستان' : 'افزودن به دوستان'}">${u.isFriend ? '★' : '☆'}</button>` : ''}
+              ${rankBadge(u.rank)}
+            </div>
+          </div>
+        `).join('') || `<div class="text-center text-xs text-gray-400 py-6">${state.usersTab === 'friends' ? 'دوستی در این لیست نیست' : 'کاربری یافت نشد'}</div>`;
+
+        $('drawer-users-list').querySelectorAll('[data-drawer-user]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const u = USERS.find(x => x.id === btn.dataset.drawerUser);
+            closeUsersDrawer();
+            if (u && u.id !== 'me') openPM(u);
+            else openProfileModal();
+          });
+        });
+        $('drawer-users-list').querySelectorAll('[data-toggle-friend]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const u = USERS.find(x => x.id === btn.dataset.toggleFriend);
+            if (!u) return;
+            u.isFriend = !u.isFriend;
+            renderUsersDrawer();
+            toast(u.isFriend ? `${u.name} به لیست دوستان اضافه شد` : `${u.name} از دوستان حذف شد`);
+          });
+        });
+      }
+
+      function openUsersDrawer() {
+        renderUsersDrawer();
+        $('users-drawer').classList.remove('translate-x-full');
+        $('users-drawer-backdrop').classList.remove('hidden');
+      }
+      function closeUsersDrawer() {
+        $('users-drawer').classList.add('translate-x-full');
+        $('users-drawer-backdrop').classList.add('hidden');
+      }
+
+      // ---------- Custom Emojis & GIFs (Owner-only management, localStorage / Supabase-ready) ----------
+      let customEmojis = [];
+      let hiddenBuiltins = [];
+      try {
+        customEmojis = JSON.parse(localStorage.getItem('avachat_custom_emojis') || '[]');
+        hiddenBuiltins = JSON.parse(localStorage.getItem('avachat_hidden_emojis') || '[]');
+      } catch (e) { customEmojis = []; hiddenBuiltins = []; }
+
+      function saveCustomEmojis() {
+        try {
+          localStorage.setItem('avachat_custom_emojis', JSON.stringify(customEmojis));
+          localStorage.setItem('avachat_hidden_emojis', JSON.stringify(hiddenBuiltins));
+        } catch (e) {}
+      }
+
+      function canSendMedia() {
+        return ['owner', 'master', 'vip'].includes(USERS[0].rank);
+      }
+      function canMute() {
+        return ['owner', 'master'].includes(USERS[0].rank);
+      }
+      function syncOwnerEmojiBtn() {
+        const isOwner = USERS[0].rank === 'owner';
+        const btn = $('btn-owner-add-emoji');
+        if (btn) btn.classList.toggle('hidden', !isOwner);
+        const ddAdm = $('dd-manage-users');
+        if (ddAdm) ddAdm.classList.toggle('hidden', !isOwner);
+        const vLock = $('att-video-lock');
+        const aLock = $('att-audio-lock');
+        if (vLock) vLock.classList.toggle('hidden', canSendMedia());
+        if (aLock) aLock.classList.toggle('hidden', canSendMedia());
+      }
+      function performLogout(targetView = 'login') {
+        if (USERS[0].rank === 'guest') {
+          const gid = USERS[0].id;
+          ROOMS.forEach(r => {
+            state.messages[r.id] = (state.messages[r.id] || []).filter(m => m.userId !== gid && m.userId !== 'me');
+          });
+          sbDeleteGuestMessages(gid);
+          toast('پیام‌های حساب مهمان پس از خروج پاک شد');
+        } else {
+          toast('با موفقیت خارج شدید');
+        }
+        if (USERS[0].rank !== 'guest') {
+          saveMyProfileLocal();
+          if (sbReady) {
+            try { sb.from('profiles').update({ is_online: false }).eq('id', USERS[0].id).then(() => {}); } catch (e) {}
+          }
+        }
+        try { localStorage.removeItem('avachat_session'); } catch (e) {}
+        $('avatar-dropdown').classList.add('hidden');
+        $('modal-profile').classList.add('hidden');
+        showView(targetView);
+        renderStream();
+      }
+
+      function renderEmojiGrid() {
+        syncOwnerEmojiBtn();
+        const grid = $('emoji-panel-grid');
+        const builtins = (EMOJI_CATS[state.emojiCat] || EMOJI_CATS.smileys).filter(em => !hiddenBuiltins.includes(em)).map(em =>
+          `<button type="button" data-em="${em}" class="text-2xl hover:bg-gray-100 rounded p-1 leading-none transition">${em}</button>`
+        );
+        const customs = customEmojis.filter(c => c.cat === state.emojiCat || state.emojiCat === 'stickers').map(c => {
+          if (c.type === 'gif') {
+            return `<button type="button" data-send-gif="${c.id}" class="hover:bg-gray-100 rounded p-1 flex items-center justify-center transition" title="${esc(c.name || 'GIF')}"><img src="${c.src}" alt="${esc(c.name || 'gif')}" class="w-8 h-8 object-contain rounded" /></button>`;
+          }
+          return `<button type="button" data-em="${esc(c.char)}" class="text-2xl hover:bg-gray-100 rounded p-1 leading-none transition">${esc(c.char)}</button>`;
+        });
+        grid.innerHTML = [...customs, ...builtins].join('');
+        grid.querySelectorAll('[data-em]').forEach(b => {
+          b.addEventListener('click', () => {
+            $('msg-input').value += b.dataset.em;
+            $('msg-input').focus();
+          });
+        });
+        grid.querySelectorAll('[data-send-gif]').forEach(b => {
+          b.addEventListener('click', () => {
+            const item = customEmojis.find(x => x.id === b.dataset.sendGif);
+            if (!item) return;
+            const r = state.currentRoom;
+            state.messages[r].push({
+              id: 'gif-' + Date.now(),
+              type: 'gif',
+              userId: 'me',
+              author: USERS[0].name,
+              rank: USERS[0].rank,
+              avatar: USERS[0].avatar,
+              avatarImg: USERS[0].avatarImg,
+              letter: USERS[0].letter,
+              time: stamp(),
+              nameColor: USERS[0].nameColor || '#222222',
+              image: item.src,
+              text: item.name || 'GIF'
+            });
+            $('emoji-panel').classList.add('hidden');
+            renderStream();
+          });
+        });
+      }
+
+      function renderCustomManageList() {
+        const el = $('custom-emoji-manage-list');
+        if (!customEmojis.length) {
+          el.innerHTML = '<div class="text-center text-gray-400 py-3">هنوز ایموجی یا گیف سفارشی اضافه نشده.</div>';
+          return;
+        }
+        el.innerHTML = customEmojis.map(c => `
+          <div class="flex items-center justify-between gap-2 bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5">
+            <div class="flex items-center gap-2 min-w-0">
+              ${c.type === 'gif' ? `<img src="${c.src}" class="w-7 h-7 object-contain rounded" />` : `<span class="text-xl">${esc(c.char)}</span>`}
+              <span class="truncate text-gray-700">${c.type === 'gif' ? esc(c.name || 'گیف') : c.cat}</span>
+            </div>
+            <button type="button" data-del-custom="${c.id}" class="text-red-500 hover:text-red-700 font-bold px-1.5">×</button>
+          </div>
+        `).join('');
+        el.querySelectorAll('[data-del-custom]').forEach(b => {
+          b.addEventListener('click', () => {
+            customEmojis = customEmojis.filter(x => x.id !== b.dataset.delCustom);
+            saveCustomEmojis();
+            renderCustomManageList();
+            renderEmojiGrid();
+          });
+        });
+
+        const bg = $('builtin-emoji-manage-grid');
+        if (bg) {
+          const allB = (EMOJI_CATS[state.emojiCat] || EMOJI_CATS.smileys).filter(em => !hiddenBuiltins.includes(em));
+          bg.innerHTML = allB.map(em => `
+            <button type="button" data-hide-builtin="${em}" class="relative text-lg bg-gray-50 hover:bg-red-50 border border-gray-200 rounded p-1 leading-none transition" title="حذف">
+              <span>${em}</span>
+              <span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-red-600 text-white text-[9px] flex items-center justify-center font-bold">×</span>
+            </button>
+          `).join('') || '<div class="col-span-7 text-center text-[11px] text-gray-400 py-2">همه ایموجی‌های این دسته حذف شده‌اند.</div>';
+          bg.querySelectorAll('[data-hide-builtin]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const em = btn.dataset.hideBuiltin;
+              if (!hiddenBuiltins.includes(em)) hiddenBuiltins.push(em);
+              saveCustomEmojis();
+              renderCustomManageList();
+              renderEmojiGrid();
+              toast(`ایموجی ${em} حذف شد`);
+            });
+          });
+        }
+      }
+
+      // ---------- Generic Sheet ----------
+      function openSheet(title, html) {
+        $('sheet-title').textContent = title;
+        $('sheet-body').innerHTML = html;
+        $('modal-sheet').classList.remove('hidden');
+      }
+
+      let pmState = 'half'; // half | full | min
+      function setPMHeight(mode) {
+        pmState = mode;
+        const el = $('modal-pm');
+        const list = $('pm-list');
+        const form = $('pm-form');
+        if (mode === 'min') {
+          el.style.height = '44px';
+          list.classList.add('hidden');
+          form.classList.add('hidden');
+        } else if (mode === 'full') {
+          el.style.height = 'calc(100dvh - 88px)';
+          list.classList.remove('hidden');
+          form.classList.remove('hidden');
+        } else {
+          el.style.height = '52dvh';
+          list.classList.remove('hidden');
+          form.classList.remove('hidden');
+        }
+      }
+
+      function openPM(u) {
+        state.pmTarget = u;
+        if (!state.pmData[u.id]) state.pmData[u.id] = [];
+        $('pm-name').textContent = u.name;
+        $('pm-offline-tag').classList.toggle('hidden', !!u.online);
+        $('pm-name').classList.toggle('opacity-60', !u.online);
+        const av = $('pm-avatar');
+        if (u.avatarImg) {
+          av.style.backgroundImage = `url(${u.avatarImg})`;
+          av.textContent = '';
+        } else {
+          av.style.background = u.avatar;
+          av.textContent = u.letter || u.name.charAt(0);
+        }
+        setPMHeight('half');
+        $('modal-pm').classList.remove('hidden');
+        renderPMList();
+        sbLoadPMs(u.id);
+      }
+      function renderPMList() {
+        const msgs = state.pmData[state.pmTarget.id] || [];
+        $('pm-list').innerHTML = msgs.map(m => `
+          <div class="flex ${m.me ? 'justify-start' : 'justify-end'}">
+            <div class="max-w-[80%] px-3 py-2 rounded-2xl ${m.me ? 'bg-[#1c1c1c] text-white' : 'bg-[#f2f3f5] text-gray-800'}">
+              ${m.image ? `<img src="${m.image}" class="max-w-[180px] rounded-lg mb-1" />` : ''}
+              ${m.text ? `<div>${esc(m.text)}</div>` : ''}
+              <div class="text-[9px] opacity-60 mt-0.5 font-latin">${m.time}</div>
+            </div>
+          </div>
+        `).join('') || '<div class="text-center text-xs text-gray-400 py-8">پیامی ارسال نشده</div>';
+        $('pm-list').scrollTop = $('pm-list').scrollHeight;
+      }
+
+      // ---------- Event Listeners ----------
+      $('btn-top-menu').addEventListener('click', (e) => {
+        e.stopPropagation();
+        $('main-dropdown').classList.toggle('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (!$('main-dropdown').contains(e.target) && e.target !== $('btn-top-menu')) {
+          $('main-dropdown').classList.add('hidden');
+        }
+      });
+
+      $('dd-open-rooms').addEventListener('click', () => {
+        $('main-dropdown').classList.add('hidden');
+        renderRoomsList();
+        $('rooms-overlay').classList.remove('hidden');
+      });
+      $('btn-close-rooms').addEventListener('click', () => $('rooms-overlay').classList.add('hidden'));
+      $('rooms-search-input').addEventListener('input', renderRoomsList);
+
+      $('dd-open-wall').addEventListener('click', () => {
+        $('main-dropdown').classList.add('hidden');
+        renderWallSheet();
+      });
+      function renderWallSheet() {
+        const html = `
+          <form id="wall-form" class="flex gap-2 pb-2 border-b">
+            <input id="wall-new-text" type="text" placeholder="مطلب جدید روی دیوار..." class="flex-1 bg-[#f2f3f5] rounded-full px-3 py-2 text-xs focus:outline-none" />
+            <button type="submit" class="bg-[#00a8e8] text-white px-3.5 py-2 rounded-full text-xs font-bold">ارسال</button>
+          </form>
+          ${state.wallPosts.length ? state.wallPosts.map(p => `
+            <div class="border border-gray-200 rounded-lg p-3 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-full text-white text-xs font-bold flex items-center justify-center" style="background:${p.avatar};">${esc(p.letter)}</div>
+                  <div>
+                    <div class="text-xs font-bold">${esc(p.author)}</div>
+                    <div class="text-[10px] text-gray-400">${p.time}</div>
+                  </div>
+                </div>
+                <button data-wlike="${p.id}" class="text-xs px-2 py-0.5 rounded border ${p.liked ? 'text-red-500 border-red-200 bg-red-50' : 'text-gray-500'}">${p.liked ? '❤️' : '🤍'} ${p.likes}</button>
+              </div>
+              <p class="text-xs text-gray-700 leading-6">${esc(p.text)}</p>
+            </div>
+          `).join('') : '<p class="text-xs text-gray-400 text-center py-6">هنوز پستی منتشر نشده است.</p>'}
+        `;
+        openSheet('Friends wall', html);
+        $('wall-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const t = $('wall-new-text').value.trim();
+          if (!t) return;
+          state.wallPosts.unshift({ id: 'w' + Date.now(), author: USERS[0].name, avatar: USERS[0].avatar, letter: 'B', time: 'همین الان', text: t, likes: 0, liked: false });
+          renderWallSheet();
+        });
+        $('sheet-body').querySelectorAll('[data-wlike]').forEach(b => {
+          b.addEventListener('click', () => {
+            const p = state.wallPosts.find(x => x.id === b.dataset.wlike);
+            if (!p) return;
+            p.liked = !p.liked;
+            p.likes += p.liked ? 1 : -1;
+            renderWallSheet();
+          });
+        });
+      }
+
+      $('dd-open-news').addEventListener('click', () => {
+        $('main-dropdown').classList.add('hidden');
+        state.newsUnread = false;
+        $('news-red-dot').classList.add('hidden');
+        $('top-menu-red-dot').classList.add('hidden');
+        openSheet('اخبار سایت', `
+          <div class="border-r-4 border-[#00a8e8] pr-3 py-1">
+            <div class="font-bold text-sm">به‌روزرسانی ظاهر موبایل آوا چت</div>
+            <p class="text-xs text-gray-600 mt-1 leading-6">منوی دسترسی سریع، لیست اتاق‌ها و شکلک‌های جدید فعال شدند.</p>
+          </div>
+          <div class="border-r-4 border-amber-400 pr-3 py-1">
+            <div class="font-bold text-sm">تخفیف درجات کاربری VIP</div>
+            <p class="text-xs text-gray-600 mt-1 leading-6">امکان دریافت نشان الماس آبی و ورود به اتاق VIP فعال است.</p>
+          </div>
+        `);
+      });
+
+      $('dd-open-scores').addEventListener('click', () => {
+        $('main-dropdown').classList.add('hidden');
+        const sorted = [...USERS].sort((a, b) => b.score - a.score);
+        openSheet('جدول امتیازات', sorted.map((u, i) => `
+          <div class="flex items-center justify-between py-2 border-b last:border-0">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 text-center font-bold font-latin text-gray-500">#${i + 1}</span>
+              <div class="w-8 h-8 rounded-full text-white text-xs font-bold flex items-center justify-center" style="background:${u.avatar};">${esc(u.letter)}</div>
+              <span class="font-bold text-sm">${esc(u.name)}</span>
+            </div>
+            <span class="font-latin font-bold text-xs text-[#00a8e8]">${u.score} pts</span>
+          </div>
+        `).join(''));
+      });
+
+      $('dd-goto-portal').addEventListener('click', () => { $('main-dropdown').classList.add('hidden'); showView('portal'); });
+      $('dd-goto-login').addEventListener('click', () => { $('main-dropdown').classList.add('hidden'); showView('login'); });
+
+      // Users drawer
+      $('btn-bottom-users').addEventListener('click', () => {
+        if ($('users-drawer').classList.contains('translate-x-full')) openUsersDrawer();
+        else closeUsersDrawer();
+      });
+      $('btn-close-users-drawer').addEventListener('click', closeUsersDrawer);
+      $('users-drawer-backdrop').addEventListener('click', closeUsersDrawer);
+      $('utab-online').addEventListener('click', () => {
+        state.usersTab = 'online';
+        $('users-search-wrap').classList.add('hidden');
+        renderUsersDrawer();
+      });
+      $('utab-staff').addEventListener('click', () => {
+        state.usersTab = 'friends';
+        $('users-search-wrap').classList.add('hidden');
+        renderUsersDrawer();
+      });
+      $('utab-search').addEventListener('click', () => {
+        $('users-search-wrap').classList.toggle('hidden');
+        $('users-search-input').focus();
+      });
+      $('users-search-input').addEventListener('input', renderUsersDrawer);
+
+      // Top bar quick actions
+      $('btn-top-pm').addEventListener('click', () => { if (state.pmTarget) openPM(state.pmTarget); else openSheet('پیام‌های خصوصی', '<p class="text-xs text-gray-500 text-center py-6">هنوز پیام خصوصی وجود ندارد.</p>'); });
+      $('btn-top-friends').addEventListener('click', () => openSheet('درخواست‌های دوستی', '<p class="text-xs text-gray-500 text-center py-6">درخواست دوستی جدیدی وجود ندارد.</p>'));
+      $('btn-top-notif').addEventListener('click', () => openSheet('اعلان‌ها', '<p class="text-xs text-gray-500 text-center py-6">اعلان جدیدی وجود ندارد.</p>'));
+      // ---------- Rich Profile Modal Logic ----------
+      let profTab = 'account';
+      const ignoredUsers = [];
+
+      function syncProfileHeader() {
+        const me = USERS[0];
+        const r = RANKS[me.rank] || RANKS.user;
+        $('prof-name-display').textContent = me.name;
+        $('prof-name-display').style.color = '#ffffff';
+        $('prof-mood-display').textContent = me.mood ? `حال و هوا: ${me.mood}` : '';
+        $('prof-rank-line').innerHTML = `${rankSvg(me.rank)}<span>${r.en} · ${r.label}</span>`;
+        $('prof-like-count').textContent = me.likes;
+        const avBox = $('prof-avatar-box');
+        if (me.avatarImg) {
+          avBox.style.backgroundImage = `url(${me.avatarImg})`;
+          avBox.style.backgroundSize = 'cover';
+          $('prof-avatar-letter').textContent = '';
+        } else {
+          avBox.style.background = me.avatar;
+          $('prof-avatar-letter').textContent = me.letter;
+        }
+        const cv = $('prof-cover');
+        if (me.coverImg) {
+          cv.style.backgroundImage = `url(${me.coverImg})`;
+        } else {
+          cv.style.backgroundImage = 'linear-gradient(135deg,#1f2937 0%,#334155 45%,#0f172a 100%)';
+        }
+        // Sync top header avatar too
+        const topAv = $('top-avatar-circle');
+        if (me.avatarImg) {
+          topAv.style.backgroundImage = `url(${me.avatarImg})`;
+          topAv.style.backgroundSize = 'cover';
+          topAv.textContent = '';
+        } else {
+          topAv.style.background = me.avatar;
+          topAv.textContent = me.letter;
+        }
+      }
+
+      function profRow(id, iconHtml, label) {
+        return `<button data-pitem="${id}" class="w-full py-3.5 px-1 border-b border-gray-100 last:border-0 flex items-center gap-3.5 hover:bg-gray-50 transition text-left" dir="ltr">
+          <span class="w-6 text-center text-gray-800 shrink-0">${iconHtml}</span>
+          <span class="text-[14px] font-medium text-gray-800">${label}</span>
+        </button>`;
+      }
+
+      function renderProfileBody(sub) {
+        const me = USERS[0];
+        const body = $('prof-body');
+
+        if (!sub) {
+          $('ptab-account').className = profTab === 'account'
+            ? 'px-4 py-1.5 rounded-md bg-gray-100 text-gray-900 font-bold text-sm font-latin transition'
+            : 'px-4 py-1.5 rounded-md text-gray-600 hover:bg-gray-50 font-semibold text-sm font-latin transition';
+          $('ptab-more').className = profTab === 'more'
+            ? 'px-4 py-1.5 rounded-md bg-gray-100 text-gray-900 font-bold text-sm font-latin transition'
+            : 'px-4 py-1.5 rounded-md text-gray-600 hover:bg-gray-50 font-semibold text-sm font-latin transition';
+
+          if (profTab === 'account') {
+            body.innerHTML = [
+              profRow('edit_info', '🪪', 'Edit info'),
+              profRow('edit_about', '❓', 'Edit about me'),
+              profRow('edit_mood', '🖤', 'Edit mood'),
+              profRow('username_color', '🖌️', 'Username color'),
+              profRow('font_color', '✏️', 'تغییر فونت و رنگ'),
+              profRow('sounds', '🔊', 'Sounds'),
+              profRow('theme', '🖥️', 'Theme settings'),
+            ].join('');
+          } else {
+            body.innerHTML = [
+              ...(me.rank === 'owner' ? [profRow('manage_users', '🛡️', 'مدیریت کاربران (نقش / میوت / اخراج)')] : []),
+              profRow('friends', '👤+', 'Manage friends'),
+              profRow('ignores', '🚫', 'Manage ignores'),
+              profRow('prefs', '🧑‍💼', 'Preferences'),
+              profRow('privacy', '👻', 'Privacy settings'),
+              profRow('lang', '🌐', 'Language/Location'),
+              profRow('email', '✉️', 'Edit email'),
+              profRow('password', '🔑', 'Change password'),
+              profRow('logout', '↪️', 'Logout options'),
+              profRow('delete', '🗑️', 'Delete account')
+            ].join('');
+          }
+
+          body.querySelectorAll('[data-pitem]').forEach(btn => {
+            btn.addEventListener('click', () => renderProfileBody(btn.dataset.pitem));
+          });
+          return;
+        }
+
+        // Sub-view header
+        const backBtn = `<button id="prof-sub-back" class="text-xs font-bold text-[#00a8e8] hover:underline mb-3 inline-flex items-center gap-1">→ بازگشت</button>`;
+
+        if (sub === 'edit_info') {
+          body.innerHTML = `${backBtn}
+            <form id="pf-info" class="space-y-3 text-sm pb-3">
+              <div><label class="text-xs text-gray-500">نام نمایشی</label><input id="pf-name" value="${esc(me.name)}" class="w-full border rounded-lg px-3 py-2 mt-1" /></div>
+              <div class="grid grid-cols-2 gap-2">
+                <div><label class="text-xs text-gray-500">سن</label><input id="pf-age" type="number" value="${me.age}" class="w-full border rounded-lg px-3 py-2 mt-1" /></div>
+                <div><label class="text-xs text-gray-500">شهر</label><input id="pf-city" value="${esc(me.city)}" class="w-full border rounded-lg px-3 py-2 mt-1" /></div>
+              </div>
+              <button class="w-full bg-[#1c1c1c] text-white py-2.5 rounded-lg font-bold text-xs">ذخیره اطلاعات</button>
+            </form>`;
+          $('pf-info').addEventListener('submit', (e) => {
+            e.preventDefault();
+            me.name = $('pf-name').value.trim() || me.name;
+            me.letter = me.name.charAt(0).toUpperCase();
+            me.age = Number($('pf-age').value) || me.age;
+            me.city = $('pf-city').value.trim() || me.city;
+            saveMyProfileLocal(); sbSyncProfile(USERS[0]); syncProfileHeader(); renderUsersDrawer(); syncOwnerEmojiBtn(); toast('اطلاعات ذخیره شد'); renderProfileBody(null);
+          });
+        } else if (sub === 'edit_about') {
+          body.innerHTML = `${backBtn}
+            <form id="pf-bio" class="space-y-3 pb-3">
+              <textarea id="pf-bio-txt" rows="3" class="w-full border rounded-lg p-3 text-sm" placeholder="درباره من...">${esc(me.bio)}</textarea>
+              <button class="w-full bg-[#1c1c1c] text-white py-2.5 rounded-lg font-bold text-xs">ذخیره</button>
+            </form>`;
+          $('pf-bio').addEventListener('submit', (e) => { e.preventDefault(); me.bio = $('pf-bio-txt').value.trim(); saveMyProfileLocal(); sbSyncProfile(me); toast('درباره من به‌روز شد'); renderProfileBody(null); });
+        } else if (sub === 'edit_mood') {
+          body.innerHTML = `${backBtn}
+            <form id="pf-mood" class="space-y-3 pb-3">
+              <input id="pf-mood-txt" value="${esc(me.mood)}" placeholder="مثلاً: امروز عالی‌ام 😎" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <button class="w-full bg-[#1c1c1c] text-white py-2.5 rounded-lg font-bold text-xs">ثبت حال و هوا</button>
+            </form>`;
+          $('pf-mood').addEventListener('submit', (e) => { e.preventDefault(); me.mood = $('pf-mood-txt').value.trim(); saveMyProfileLocal(); sbSyncProfile(me); syncProfileHeader(); toast('حال و هوا ثبت شد'); renderProfileBody(null); });
+        } else if (sub === 'username_color') {
+          const colors = ['#222222','#006d9f','#b91c1c','#6d28d9','#15803d','#d97706','#db2777','#0891b2'];
+          body.innerHTML = `${backBtn}<div class="text-xs text-gray-500 mb-2">رنگ نام کاربری در لیست کاربران و چت:</div>
+            <div class="grid grid-cols-4 gap-3 py-2">${colors.map(c => `<button data-uc="${c}" class="h-10 rounded-lg border-2 ${me.nameColor===c?'border-black scale-105':'border-transparent'}" style="background:${c};"></button>`).join('')}</div>`;
+          body.querySelectorAll('[data-uc]').forEach(b => b.addEventListener('click', () => { me.nameColor = b.dataset.uc; saveMyProfileLocal(); sbSyncProfile(me); renderUsersDrawer(); toast('رنگ نام کاربری تغییر کرد'); renderProfileBody(null); }));
+        } else if (sub === 'font_color') {
+          const colors = ['#222222','#006d9f','#b91c1c','#6d28d9','#15803d','#d97706','#db2777'];
+          body.innerHTML = `${backBtn}
+            <div class="space-y-3 pb-3">
+              <div class="text-xs text-gray-500">رنگ متن پیام‌های شما:</div>
+              <div class="flex flex-wrap gap-2">${colors.map(c => `<button data-fc="${c}" class="w-8 h-8 rounded-full border-2 ${me.fontColor===c?'border-black':'border-gray-200'}" style="background:${c};"></button>`).join('')}</div>
+              <label class="flex items-center gap-2 text-sm pt-2"><input id="pf-bold" type="checkbox" ${me.fontBold?'checked':''} /> <span>متن ضخیم (Bold)</span></label>
+              <button id="pf-font-save" class="w-full bg-[#1c1c1c] text-white py-2 rounded-lg text-xs font-bold">ذخیره</button>
+            </div>`;
+          body.querySelectorAll('[data-fc]').forEach(b => b.addEventListener('click', () => { me.fontColor = b.dataset.fc; toast('رنگ متن انتخاب شد'); }));
+          $('pf-font-save').addEventListener('click', () => { me.fontBold = $('pf-bold').checked; saveMyProfileLocal(); sbSyncProfile(me); toast('تنظیمات فونت ذخیره شد'); renderProfileBody(null); });
+        } else if (sub === 'sounds') {
+          body.innerHTML = `${backBtn}<label class="flex items-center justify-between py-3 text-sm"><span>پخش صدای اعلان پیام‌ها</span><input id="pf-snd" type="checkbox" ${me.sounds?'checked':''} class="w-4 h-4" /></label>`;
+          $('pf-snd').addEventListener('change', (e) => { me.sounds = e.target.checked; toast(me.sounds ? 'صدا فعال شد' : 'صدا بی‌صدا شد'); });
+        } else if (sub === 'theme') {
+          body.innerHTML = `${backBtn}<div class="grid grid-cols-2 gap-2 pb-3">
+            <button id="th-classic" class="py-3 rounded-lg border text-xs font-bold bg-white">کلاسیک میهن (سفید)</button>
+            <button id="th-dark" class="py-3 rounded-lg border text-xs font-bold bg-[#1c1c1c] text-white">شب (تیره)</button>
+          </div>`;
+          $('th-classic').addEventListener('click', () => { $('chat-stream').classList.replace('bg-[#1e293b]','bg-white'); toast('تم کلاسیک فعال شد'); });
+          $('th-dark').addEventListener('click', () => { $('chat-stream').classList.replace('bg-white','bg-[#1e293b]'); toast('تم تیره فعال شد'); });
+        } else if (sub === 'manage_users') {
+          if (me.rank !== 'owner') { renderProfileBody(null); return; }
+          const others = USERS.filter(u => u.id !== 'me');
+          body.innerHTML = `${backBtn}<div class="space-y-2 pb-3">${others.length ? others.map(u => `
+            <div class="p-2.5 rounded-lg border border-gray-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm flex items-center gap-1.5">${rankSvg(u.rank)}${esc(u.name)}</span>
+                ${u.muted ? '<span class="text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold">میوت</span>' : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <select data-chg-role="${u.id}" class="text-xs border rounded px-2 py-1">
+                  ${['master','vip','user','guest'].map(rk => `<option value="${rk}" ${u.rank===rk?'selected':''}>${RANKS[rk].label}</option>`).join('')}
+                </select>
+                <button data-adm-mute="${u.id}" class="text-[11px] px-2 py-1 rounded bg-amber-100 text-amber-800 font-bold">${u.muted ? 'لغو میوت' : 'میوت'}</button>
+                <button data-adm-kick="${u.id}" class="text-[11px] px-2 py-1 rounded bg-red-600 text-white font-bold">اخراج</button>
+              </div>
+            </div>`).join('') : '<div class="text-xs text-gray-500 text-center py-6">هنوز کاربر دیگری در سایت نیست.</div>'}</div>`;
+          body.querySelectorAll('[data-chg-role]').forEach(sel => sel.addEventListener('change', () => {
+            const u = USERS.find(x => x.id === sel.dataset.chgRole);
+            if (!u) return;
+            u.rank = sel.value;
+            renderUsersDrawer();
+            toast(`نقش ${u.name} به ${RANKS[u.rank].label} تغییر کرد`);
+          }));
+          body.querySelectorAll('[data-adm-mute]').forEach(b => b.addEventListener('click', () => {
+            const u = USERS.find(x => x.id === b.dataset.admMute);
+            if (!u) return;
+            u.muted = !u.muted;
+            toast(u.muted ? `${u.name} میوت شد` : `میوت ${u.name} برداشته شد`);
+            renderProfileBody('manage_users');
+          }));
+          body.querySelectorAll('[data-adm-kick]').forEach(b => b.addEventListener('click', () => {
+            const idx = USERS.findIndex(x => x.id === b.dataset.admKick);
+            if (idx === -1) return;
+            const name = USERS[idx].name;
+            state.kickedNames.push(name.toLowerCase());
+            USERS.splice(idx, 1);
+            renderUsersDrawer();
+            toast(`${name} از سایت اخراج شد`);
+            renderProfileBody('manage_users');
+          }));
+        } else if (sub === 'friends') {
+          const fl = USERS.filter(u => u.isFriend);
+          body.innerHTML = `${backBtn}<div class="space-y-2 pb-3">${fl.length ? fl.map(u => `<div class="flex items-center justify-between py-2 border-b"><span class="flex items-center gap-2 text-sm font-bold">${rankSvg(u.rank)}${esc(u.name)}</span><span class="text-[11px] text-emerald-600 font-bold">دوست</span></div>`).join('') : '<div class="text-xs text-gray-500 text-center py-4">دوستی اضافه نشده است.</div>'}</div>`;
+        } else if (sub === 'ignores') {
+          body.innerHTML = `${backBtn}<div class="text-xs text-gray-500 py-4 text-center">${ignoredUsers.length ? ignoredUsers.join('، ') : 'هیچ کاربری ایگنور نشده است.'}</div>`;
+        } else if (sub === 'prefs' || sub === 'privacy') {
+          body.innerHTML = `${backBtn}<label class="flex items-center justify-between py-3 text-sm border-b"><span>اجازه دریافت پیام خصوصی</span><input id="pf-pm" type="checkbox" ${me.allowPM?'checked':''} class="w-4 h-4" /></label>`;
+          $('pf-pm').addEventListener('change', (e) => { me.allowPM = e.target.checked; toast('تنظیمات ذخیره شد'); });
+        } else if (sub === 'lang') {
+          body.innerHTML = `${backBtn}<div class="py-2 text-sm">زبان فعلی: <strong>${esc(me.lang)}</strong></div>`;
+        } else if (sub === 'email') {
+          body.innerHTML = `${backBtn}<form id="pf-em" class="space-y-3 pb-3"><input id="pf-em-in" type="email" value="${esc(me.email)}" class="w-full border rounded-lg px-3 py-2 text-sm font-latin" /><button class="w-full bg-[#1c1c1c] text-white py-2 rounded-lg text-xs font-bold">به‌روزرسانی ایمیل</button></form>`;
+          $('pf-em').addEventListener('submit', (e) => { e.preventDefault(); me.email = $('pf-em-in').value.trim(); toast('ایمیل ذخیره شد'); renderProfileBody(null); });
+        } else if (sub === 'password') {
+          body.innerHTML = `${backBtn}<form id="pf-pw" class="space-y-3 pb-3"><input type="password" required placeholder="رمز عبور جدید" class="w-full border rounded-lg px-3 py-2 text-sm" /><button class="w-full bg-[#1c1c1c] text-white py-2 rounded-lg text-xs font-bold">تغییر رمز عبور</button></form>`;
+          $('pf-pw').addEventListener('submit', (e) => { e.preventDefault(); toast('رمز عبور به‌روزرسانی شد'); renderProfileBody(null); });
+        } else if (sub === 'logout') {
+          body.innerHTML = `${backBtn}<div class="space-y-2 pb-3">
+            <button id="pf-go-login" class="w-full py-2.5 rounded-lg bg-[#1c1c1c] text-white text-xs font-bold">خروج به صفحه ورود</button>
+            <button id="pf-go-portal" class="w-full py-2.5 rounded-lg border text-xs font-bold">رفتن به صفحه اصلی سایت</button>
+          </div>`;
+          $('pf-go-login').addEventListener('click', () => performLogout('login'));
+          $('pf-go-portal').addEventListener('click', () => performLogout('portal'));
+        } else if (sub === 'delete') {
+          body.innerHTML = `${backBtn}<div class="text-center space-y-3 py-3"><p class="text-xs text-red-600">آیا از بازنشانی حساب نمایشی خود مطمئن هستید؟</p><button id="pf-del-ok" class="px-5 py-2 rounded-lg bg-red-600 text-white text-xs font-bold">بله، خروج</button></div>`;
+          $('pf-del-ok').addEventListener('click', () => performLogout('login'));
+        }
+
+        const backEl = $('prof-sub-back');
+        if (backEl) backEl.addEventListener('click', () => renderProfileBody(null));
+      }
+
+      function openProfileModal() {
+        syncProfileHeader();
+        profTab = 'account';
+        renderProfileBody(null);
+        $('modal-profile').classList.remove('hidden');
+      }
+
+      function syncAvatarDropdown() {
+        const me = USERS[0];
+        const r = RANKS[me.rank] || RANKS.user;
+        $('avdd-name').textContent = me.name;
+        $('avdd-rank').innerHTML = `${rankSvg(me.rank)}<span>${r.en}</span>`;
+        const av = $('avdd-avatar');
+        if (me.avatarImg) {
+          av.style.backgroundImage = `url(${me.avatarImg})`;
+          av.textContent = '';
+        } else {
+          av.style.background = me.avatar;
+          av.textContent = me.letter;
+        }
+      }
+
+      $('btn-top-avatar').addEventListener('click', (e) => {
+        e.stopPropagation();
+        $('main-dropdown').classList.add('hidden');
+        syncAvatarDropdown();
+        $('avatar-dropdown').classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        const avdd = $('avatar-dropdown');
+        if (avdd && !avdd.contains(e.target) && !$('btn-top-avatar').contains(e.target)) {
+          avdd.classList.add('hidden');
+        }
+      });
+
+      $('avdd-edit-profile').addEventListener('click', () => {
+        $('avatar-dropdown').classList.add('hidden');
+        openProfileModal();
+      });
+      $('avdd-leave-room').addEventListener('click', () => {
+        $('avatar-dropdown').classList.add('hidden');
+        renderRoomsList();
+        $('rooms-overlay').classList.remove('hidden');
+      });
+      $('avdd-logout').addEventListener('click', () => performLogout('login'));
+      $('btn-forgot-pass').addEventListener('click', () => {
+        $('modal-member').classList.add('hidden');
+        openSheet('بازیابی رمز عبور', '<p class="text-xs text-gray-700 leading-6">برای بازیابی رمز عبور در نسخه نمایشی می‌توانید با هر نام کاربری و رمزی وارد شوید یا از ایمیل مدیریت کمک بگیرید.</p>');
+      });
+      $('prof-close-x').addEventListener('click', () => $('modal-profile').classList.add('hidden'));
+      $('modal-profile').addEventListener('click', (e) => { if (e.target.id === 'modal-profile') $('modal-profile').classList.add('hidden'); });
+      $('ptab-account').addEventListener('click', () => { profTab = 'account'; renderProfileBody(null); });
+      $('ptab-more').addEventListener('click', () => { profTab = 'more'; renderProfileBody(null); });
+      $('prof-eye-btn').addEventListener('click', () => toast(`در حال مشاهده پروفایل ${USERS[0].name}`));
+      $('prof-like-btn').addEventListener('click', () => {
+        USERS[0].liked = !USERS[0].liked;
+        USERS[0].likes += USERS[0].liked ? 1 : -1;
+        syncProfileHeader();
+      });
+      $('prof-cover-input').addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { USERS[0].coverImg = r.result; saveMyProfileLocal(); sbSyncProfile(USERS[0]); syncProfileHeader(); toast('کاور پروفایل تغییر کرد'); };
+        r.readAsDataURL(f);
+      });
+      $('prof-cover-reset').addEventListener('click', () => { USERS[0].coverImg = null; saveMyProfileLocal(); sbSyncProfile(USERS[0]); syncProfileHeader(); toast('کاور حذف شد'); });
+      $('prof-avatar-input').addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { USERS[0].avatarImg = r.result; saveMyProfileLocal(); sbSyncProfile(USERS[0]); syncProfileHeader(); renderUsersDrawer(); syncOwnerEmojiBtn(); toast('آواتار تغییر کرد'); };
+        r.readAsDataURL(f);
+      });
+      $('prof-avatar-reset').addEventListener('click', () => { USERS[0].avatarImg = null; saveMyProfileLocal(); sbSyncProfile(USERS[0]); syncProfileHeader(); renderUsersDrawer(); syncOwnerEmojiBtn(); toast('آواتار بازنشانی شد'); });
+
+      // Emoji panel
+      $('btn-toggle-emoji').addEventListener('click', () => {
+        $('emoji-panel').classList.toggle('hidden');
+        renderEmojiGrid();
+      });
+      $('btn-close-emoji').addEventListener('click', () => $('emoji-panel').classList.add('hidden'));
+      $('btn-owner-add-emoji').addEventListener('click', () => {
+        if (USERS[0].rank !== 'owner') { toast('فقط مدیر اصلی دسترسی دارد'); return; }
+        renderCustomManageList();
+        $('modal-add-emoji').classList.remove('hidden');
+      });
+      $('modal-add-emoji').addEventListener('click', (e) => { if (e.target.id === 'modal-add-emoji') $('modal-add-emoji').classList.add('hidden'); });
+      $('form-add-emoji').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (USERS[0].rank !== 'owner') return;
+        const ch = $('new-emoji-char').value.trim();
+        if (!ch) return;
+        customEmojis.unshift({ id: 'ce-' + Date.now(), type: 'emoji', char: ch, cat: $('new-emoji-cat').value });
+        saveCustomEmojis();
+        $('new-emoji-char').value = '';
+        renderCustomManageList();
+        renderEmojiGrid();
+        toast('ایموجی اضافه شد');
+      });
+      $('new-gif-file').addEventListener('change', (e) => {
+        if (USERS[0].rank !== 'owner') return;
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          customEmojis.unshift({ id: 'cg-' + Date.now(), type: 'gif', src: r.result, name: $('new-gif-name').value.trim() || f.name.slice(0, 12), cat: 'stickers' });
+          saveCustomEmojis();
+          $('new-gif-name').value = '';
+          renderCustomManageList();
+          renderEmojiGrid();
+          toast('گیف / استیکر اضافه شد');
+        };
+        r.readAsDataURL(f);
+        e.target.value = '';
+      });
+      $('btn-restore-builtins').addEventListener('click', () => {
+        if (USERS[0].rank !== 'owner') return;
+        hiddenBuiltins = [];
+        saveCustomEmojis();
+        renderCustomManageList();
+        renderEmojiGrid();
+        toast('همه ایموجی‌های پیش‌فرض بازگردانی شدند');
+      });
+      document.querySelectorAll('.ecat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.emojiCat = btn.dataset.ecat;
+          document.querySelectorAll('.ecat-btn').forEach(b => b.classList.remove('bg-gray-100'));
+          btn.classList.add('bg-gray-100');
+          renderEmojiGrid();
+        });
+      });
+
+      // Composer submit (checks mute state)
+      $('composer-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (USERS[0].muted) {
+          toast('شما میوت شده‌اید و اجازه ارسال پیام ندارید');
+          return;
+        }
+        const text = $('msg-input').value.trim();
+        if (!text) return;
+        const r = state.currentRoom;
+        const newMsgObj = {
+          id: 'my-' + Date.now(),
+          userId: USERS[0].id,
+          author: USERS[0].name,
+          rank: USERS[0].rank,
+          avatar: USERS[0].avatar,
+          avatarImg: USERS[0].avatarImg,
+          letter: USERS[0].letter,
+          ts: Date.now(),
+          time: stamp(),
+          nameColor: USERS[0].nameColor || '#222222',
+          color: USERS[0].fontColor || '#222222',
+          bold: !!USERS[0].fontBold,
+          reply: state.replyTarget,
+          text
+        };
+        state.messages[r].push(newMsgObj);
+        enforcePublicCleanup(r);
+        sbSendMessage(r, newMsgObj);
+        $('msg-input').value = '';
+        state.replyTarget = null;
+        $('reply-bar').classList.add('hidden');
+        renderStream();
+
+
+      });
+
+      
+      // Attachment Menu (Image / Video / Audio)
+      $('btn-attach-menu').addEventListener('click', (e) => {
+        e.stopPropagation();
+        syncOwnerEmojiBtn();
+        $('attach-popover').classList.toggle('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        const pop = $('attach-popover');
+        if (pop && !pop.contains(e.target) && !$('btn-attach-menu').contains(e.target)) pop.classList.add('hidden');
+      });
+      $('att-image').addEventListener('click', () => {
+        $('attach-popover').classList.add('hidden');
+        if (USERS[0].muted) { toast('شما میوت شده‌اید'); return; }
+        $('input-photo').click();
+      });
+      $('att-video').addEventListener('click', () => {
+        $('attach-popover').classList.add('hidden');
+        if (USERS[0].muted) { toast('شما میوت شده‌اید'); return; }
+        if (!canSendMedia()) { toast('ارسال ویدیو فقط برای مدیر اصلی، مستر و وی ای پی مجاز است'); return; }
+        $('input-video').click();
+      });
+      $('att-audio').addEventListener('click', () => {
+        $('attach-popover').classList.add('hidden');
+        if (USERS[0].muted) { toast('شما میوت شده‌اید'); return; }
+        if (!canSendMedia()) { toast('ارسال آهنگ فقط برای مدیر اصلی، مستر و وی ای پی مجاز است'); return; }
+        $('input-audio').click();
+      });
+      $('input-video').addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (!f || !canSendMedia()) return;
+        const url = URL.createObjectURL(f);
+        state.messages[state.currentRoom].push({ id: 'vid-' + Date.now(), type: 'video', userId: 'me', author: USERS[0].name, rank: USERS[0].rank, avatar: USERS[0].avatar, avatarImg: USERS[0].avatarImg, letter: USERS[0].letter, time: stamp(), nameColor: USERS[0].nameColor, media: url, text: f.name });
+        renderStream();
+        e.target.value = '';
+      });
+      $('input-audio').addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (!f || !canSendMedia()) return;
+        const url = URL.createObjectURL(f);
+        state.messages[state.currentRoom].push({ id: 'aud-' + Date.now(), type: 'audio', userId: 'me', author: USERS[0].name, rank: USERS[0].rank, avatar: USERS[0].avatar, avatarImg: USERS[0].avatarImg, letter: USERS[0].letter, time: stamp(), nameColor: USERS[0].nameColor, media: url, text: f.name });
+        renderStream();
+        e.target.value = '';
+      });
+      $('dd-manage-users').addEventListener('click', () => {
+        $('main-dropdown').classList.add('hidden');
+        if (USERS[0].rank !== 'owner') return;
+        openProfileModal();
+        profTab = 'more';
+        renderProfileBody('manage_users');
+      });
+
+      // Photo upload
+      $('input-photo').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.messages[state.currentRoom].push({
+            id: 'my-im-' + Date.now(),
+            ts: Date.now(),
+            media: reader.result,
+            type: 'image',
+            userId: 'me',
+            author: USERS[0].name,
+            rank: 'vip',
+            avatar: USERS[0].avatar,
+            letter: USERS[0].letter,
+            time: stamp(),
+            image: reader.result
+          });
+          enforcePublicCleanup(state.currentRoom);
+          sbSendMessage(state.currentRoom, state.messages[state.currentRoom][state.messages[state.currentRoom].length - 1]);
+          renderStream();
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      // Voice note
+      function stopVoice() {
+        if (state.voiceTimer) { clearInterval(state.voiceTimer); state.voiceTimer = null; }
+        $('voice-bar').classList.add('hidden');
+      }
+      $('btn-mic').addEventListener('click', () => {
+        stopVoice();
+        state.voiceSec = 0;
+        $('voice-bar-time').textContent = '0:00';
+        $('voice-bar').classList.remove('hidden');
+        state.voiceTimer = setInterval(() => {
+          state.voiceSec++;
+          $('voice-bar-time').textContent = `0:${String(state.voiceSec).padStart(2, '0')}`;
+        }, 1000);
+      });
+      $('btn-voice-cancel').addEventListener('click', stopVoice);
+      $('btn-voice-send').addEventListener('click', () => {
+        const dur = $('voice-bar-time').textContent;
+        stopVoice();
+        state.messages[state.currentRoom].push({
+          id: 'vc-' + Date.now(),
+          type: 'voice',
+          userId: 'me',
+          author: USERS[0].name,
+          rank: 'vip',
+          avatar: USERS[0].avatar,
+          letter: USERS[0].letter,
+          time: stamp(),
+          duration: dur === '0:00' ? '0:02' : dur
+        });
+        renderStream();
+      });
+
+      // Reply cancel
+      $('btn-reply-cancel').addEventListener('click', () => {
+        state.replyTarget = null;
+        $('reply-bar').classList.add('hidden');
+      });
+
+      // Radio toggle
+      $('btn-radio-toggle').addEventListener('click', () => {
+        state.radioPlaying = !state.radioPlaying;
+        $('radio-eq').classList.toggle('hidden', !state.radioPlaying);
+        $('radio-label').classList.toggle('hidden', !state.radioPlaying);
+        $('radio-icon').innerHTML = state.radioPlaying
+          ? `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>`
+          : `<svg class="w-3.5 h-3.5 mr-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
+        toast(state.radioPlaying ? 'رادیو آوا چت در حال پخش است' : 'پخش رادیو متوقف شد');
+      });
+
+      // Message actions
+            $('act-mute').addEventListener('click', () => {
+        const m = state.selectedMsg; $('modal-msg-action').classList.add('hidden');
+        if (!m || !canMute()) return;
+        const u = USERS.find(x => x.id === m.userId);
+        if (!u || u.rank === 'owner') return;
+        u.muted = !u.muted;
+        toast(u.muted ? `${u.name} میوت شد` : `میوت ${u.name} لغو شد`);
+      });
+      $('act-role').addEventListener('click', () => {
+        $('modal-msg-action').classList.add('hidden');
+        if (USERS[0].rank !== 'owner') return;
+        openProfileModal(); profTab = 'more'; renderProfileBody('manage_users');
+      });
+      $('act-kick').addEventListener('click', () => {
+        const m = state.selectedMsg; $('modal-msg-action').classList.add('hidden');
+        if (!m || USERS[0].rank !== 'owner') return;
+        const idx = USERS.findIndex(x => x.id === m.userId);
+        if (idx > 0) {
+          const name = USERS[idx].name;
+          state.kickedNames.push(name.toLowerCase());
+          USERS.splice(idx, 1);
+          renderUsersDrawer();
+          toast(`${name} از سایت اخراج شد`);
+        }
+      });
+      $('act-reply').addEventListener('click', () => {
+        const m = state.selectedMsg;
+        $('modal-msg-action').classList.add('hidden');
+        if (!m) return;
+        state.replyTarget = { author: m.author, avatar: m.avatar, letter: m.letter || m.author[0], text: m.text || 'پیام' };
+        $('reply-bar-name').textContent = m.author;
+        $('reply-bar-text').textContent = m.text || 'پیام';
+        $('reply-bar').classList.remove('hidden');
+        $('msg-input').focus();
+      });
+      $('act-pm').addEventListener('click', () => {
+        const m = state.selectedMsg;
+        $('modal-msg-action').classList.add('hidden');
+        if (!m) return;
+        const u = USERS.find(x => x.id === m.userId); if (!u || u.id === 'me') { toast('کاربر دیگری برای چت خصوصی آنلاین نیست'); return; }
+        openPM(u);
+      });
+      $('act-mention').addEventListener('click', () => {
+        const m = state.selectedMsg;
+        $('modal-msg-action').classList.add('hidden');
+        if (!m) return;
+        $('msg-input').value = `${m.author} ` + $('msg-input').value;
+        $('msg-input').focus();
+      });
+
+      // PM submit (ready for Supabase realtime inserts)
+      
+      $('pm-btn-expand').addEventListener('click', () => setPMHeight(pmState === 'full' ? 'half' : 'full'));
+      $('pm-btn-min').addEventListener('click', () => setPMHeight(pmState === 'min' ? 'half' : 'min'));
+      $('pm-btn-call').addEventListener('click', () => toast('قابلیت تماس صوتی به‌زودی فعال می‌شود'));
+      $('pm-btn-gear').addEventListener('click', () => {
+        if (!state.pmTarget) return;
+        if (isOwnerIdOrName(USERS[0].id, USERS[0].name) || isOwnerIdOrName(state.pmTarget.id, state.pmTarget.name)) {
+          toast('پیام‌های پیوی مدیر اصلی قابل پاک شدن نیست');
+          return;
+        }
+        state.pmData[state.pmTarget.id] = [];
+        renderPMList();
+        toast('گفتگوی خصوصی پاک شد');
+      });
+      $('pm-file-input').addEventListener('change', (e) => {
+        if (!state.pmTarget) return;
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          if (!state.pmData[state.pmTarget.id]) state.pmData[state.pmTarget.id] = [];
+          state.pmData[state.pmTarget.id].push({ me: true, image: r.result, text: '', ts: Date.now(), time: stamp() });
+          renderPMList();
+          toast('تصویر ارسال شد');
+        };
+        r.readAsDataURL(f);
+        e.target.value = '';
+      });
+      $('pm-btn-emoji').addEventListener('click', () => {
+        const panel = $('pm-emoji-panel');
+        panel.classList.toggle('hidden');
+        if (!panel.children.length) {
+          const allEm = [...customEmojis.filter(c => c.type === 'emoji').map(c => c.char), ...EMOJI_CATS.smileys.filter(e => !hiddenBuiltins.includes(e))];
+          panel.innerHTML = allEm.map(em => `<button type="button" class="text-xl hover:bg-gray-100 rounded p-1 leading-none">${em}</button>`).join('');
+          panel.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+            $('pm-input').value += b.textContent;
+            $('pm-input').focus();
+          }));
+        }
+      });
+      $('pm-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!state.pmTarget) return;
+        const text = $('pm-input').value.trim();
+        if (!text) return;
+        if (!state.pmData[state.pmTarget.id]) state.pmData[state.pmTarget.id] = [];
+        state.pmData[state.pmTarget.id].push({ me: true, text, ts: Date.now(), time: stamp() });
+        enforcePMCleanup();
+        if (sbReady) {
+          try { sb.from('private_messages').insert({ from_id: USERS[0].id, to_id: state.pmTarget.id, author: USERS[0].name, text }).then(() => {}); } catch (e) {}
+        }
+        $('pm-input').value = '';
+        renderPMList();
+      });
+
+      // Close modals
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => $(btn.dataset.close).classList.add('hidden'));
+      });
+      ['modal-pm', 'modal-msg-action', 'modal-sheet'].forEach(id => {
+        $(id).addEventListener('click', (e) => { if (e.target.id === id) $(id).classList.add('hidden'); });
+      });
+
+      // Login & Portal nav
+      let isEn = false;
+      function enterAs(name, rank = 'vip') {
+        const clean = name.trim() || 'کاربر';
+        if (state.kickedNames.includes(clean.toLowerCase())) {
+          toast('این حساب از سایت اخراج شده است');
+          return;
+        }
+        const isOwnerLogin = clean.toLowerCase() === 'that one' && rank === 'owner';
+        // Reset ALL profile fields first so one user's avatar/color NEVER leaks into another user!
+        Object.assign(USERS[0], {
+          id: 'u_' + clean.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, '_'),
+          name: clean,
+          letter: clean.charAt(0).toUpperCase(),
+          rank: rank,
+          avatar: isOwnerLogin ? 'linear-gradient(135deg,#991b1b,#1f2937)' : 'linear-gradient(135deg,#334155,#0f172a)',
+          avatarImg: null,
+          coverImg: null,
+          bio: isOwnerLogin ? 'مدیر اصلی آوا چت' : '',
+          mood: '',
+          nameColor: isOwnerLogin ? '#b91c1c' : (rank === 'guest' ? '#64748b' : '#222222'),
+          fontColor: '#222222',
+          fontBold: false,
+          muted: false,
+          likes: 0,
+          score: 0,
+          online: true,
+          staff: isOwnerLogin || rank === 'master'
+        });
+        const topAv = $('top-avatar-circle');
+        topAv.style.backgroundImage = '';
+        topAv.style.background = USERS[0].avatar;
+        topAv.textContent = USERS[0].letter;
+        ['modal-member', 'modal-guest', 'modal-register'].forEach(id => $(id).classList.add('hidden'));
+        USERS[0].id = 'u_' + clean.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, '_');
+        syncOwnerEmojiBtn();
+        showView('chat');
+        try {
+          localStorage.setItem('avachat_session', JSON.stringify({ name: clean, rank: USERS[0].rank, room: state.currentRoom }));
+        } catch (e) {}
+        loadMyProfileSaved(clean).then(() => sbSyncProfile(USERS[0]));
+        sbLoadProfiles();
+        sbLoadRoomMessages(state.currentRoom);
+        sbLoadCustomEmojis();
+        sbSubscribeRealtime();
+        toast(`خوش آمدی ${clean}!`);
+      }
+
+      $('btn-login-to-portal').addEventListener('click', () => showView('portal'));
+      $('btn-open-member-modal').addEventListener('click', () => $('modal-member').classList.remove('hidden'));
+      $('btn-open-guest-modal').addEventListener('click', () => $('modal-guest').classList.remove('hidden'));
+      $('btn-open-register-modal').addEventListener('click', () => $('modal-register').classList.remove('hidden'));
+
+      $('btn-lang-toggle').addEventListener('click', () => {
+        isEn = !isEn;
+        $('lang-flag').textContent = isEn ? '🇬🇧' : '🇮🇷';
+        $('lang-label').textContent = isEn ? 'English' : 'فارسی';
+        $('txt-welcome-title').textContent = isEn ? 'Welcome to AvaChat' : 'به آوا چت خوش آمدید';
+        $('txt-welcome-sub').textContent = isEn ? 'Persian Online Chatroom — Friendly & Safe Community' : 'تمامی فعالیت‌های آوا چت مطابق با قوانین جمهوری اسلامی ایران می‌باشد';
+        $('txt-member-login').textContent = isEn ? 'Members Login' : 'ورود اعضاء';
+        $('txt-guest-login').textContent = isEn ? 'Guest Entry' : 'ورود مهمان';
+        $('txt-not-member').textContent = isEn ? 'Not a member yet?' : 'هنوز عضو نشده‌اید؟';
+        $('txt-register-now').textContent = isEn ? 'Register now' : 'هم اکنون ثبت نام کنید';
+        $('txt-back-portal').textContent = isEn ? 'Back to Home' : 'بازگشت به صفحه اصلی';
+      });
+
+      document.querySelectorAll('[data-login-footer]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.loginFooter;
+          if (k === 'home') showView('portal');
+          else if (k === 'contact') openSheet('تماس با ما', '<p class="text-sm text-gray-700">ایمیل مدیریت: <strong class="font-latin">info@avachat.ir</strong></p>');
+          else if (k === 'privacy') openSheet('حریم خصوصی', '<p class="text-sm text-gray-700 leading-6">تمامی پیام‌ها و تنظیمات فقط در مرورگر شما اجرا و ذخیره می‌شوند.</p>');
+          else openSheet('قوانین و شرایط استفاده', '<ul class="list-disc pr-5 space-y-1 text-xs text-gray-700 leading-6"><li>رعایت ادب و احترام متقابل الزامی است.</li><li>از ارسال اسپم و لینک تبلیغاتی خودداری کنید.</li></ul>');
+        });
+      });
+
+      $('form-member-login').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const u = $('member-username').value.trim();
+        const p = $('member-password').value;
+        if (u.toLowerCase() === 'that one') {
+          if (p !== 'sabasaba18') {
+            toast('رمز عبور مدیر اصلی اشتباه است!');
+            return;
+          }
+          USERS[0].nameColor = '#b91c1c';
+          USERS[0].bio = 'مدیر اصلی آوا چت';
+          enterAs('That one', 'owner');
+          return;
+        }
+        enterAs(u, 'user');
+      });
+      $('form-guest-login').addEventListener('submit', (e) => {
+        e.preventDefault();
+        enterAs($('guest-nickname').value, 'guest');
+      });
+      $('form-register').addEventListener('submit', (e) => {
+        e.preventDefault();
+        enterAs($('reg-username').value, 'user');
+      });
+
+      ['modal-member', 'modal-guest', 'modal-register'].forEach(id => {
+        $(id).addEventListener('click', (e) => { if (e.target.id === id) $(id).classList.add('hidden'); });
+      });
+
+      $('portal-btn-home-nav').addEventListener('click', () => showView('portal'));
+      $('portal-btn-enter-nav').addEventListener('click', () => showView('login'));
+      $('portal-btn-red').addEventListener('click', () => showView('login'));
+      $('portal-btn-dark').addEventListener('click', () => showView('login'));
+
+      // Restore active session on refresh so user stays logged in!
+      try {
+        const savedSess = JSON.parse(localStorage.getItem('avachat_session') || 'null');
+        if (savedSess && savedSess.name) {
+          if (savedSess.room && ROOMS.some(r => r.id === savedSess.room)) state.currentRoom = savedSess.room;
+          enterAs(savedSess.name, savedSess.rank || 'user');
+        } else {
+          renderStream();
+        }
+      } catch (e) {
+        renderStream();
+      }
+    })();
+  </script>
+</body>
+</html>
