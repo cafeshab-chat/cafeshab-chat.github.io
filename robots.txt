@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://cafeshab.github.io/sitemap.xml
+Sitemap: https://cafeshab-chat.github.io/sitemap.xml
