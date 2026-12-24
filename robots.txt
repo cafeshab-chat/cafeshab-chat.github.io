@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://salaravasalar-boop.github.io/Avachat/sitemap.xml
+Sitemap: https://cafeshab.github.io/sitemap.xml
