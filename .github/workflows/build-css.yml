@@ -1,0 +1,31 @@
+name: Build Tailwind CSS
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'index.html'
+      - 'input.css'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build minified CSS
+        run: |
+          npx --yes tailwindcss@3.4.17 -i ./input.css -o ./tailwind.min.css --content ./index.html --minify
+
+      - name: Commit tailwind.min.css
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add tailwind.min.css
+          git diff --cached --quiet || git commit -m "chore: build tailwind.min.css"
+          git push
