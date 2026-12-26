@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>پاسور چهاربرگ آنلاین | پارمیس چت</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: Tahoma, 'Vazirmatn', system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 42%, #15803d 0%, #0f5132 45%, #072919 82%, #04170e 100%);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    header {
+      background: linear-gradient(90deg, rgba(6,24,15,0.95), rgba(14,44,28,0.95));
+      border-bottom: 1.5px solid rgba(250,204,21,0.32);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.35);
+    }
+    .brand {
+      font-weight: 900;
+      font-size: 14px;
+      background: linear-gradient(90deg, #fde68a, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.2px;
+    }
+    .pills { display: flex; align-items: center; gap: 6px; }
+    .pill {
+      font-size: 10.5px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(250,204,21,0.3);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: monospace;
+      color: #fef3c7;
+    }
+    .status-bar {
+      text-align: center;
+      font-size: 12px;
+      padding: 7px 12px;
+      background: rgba(0,0,0,0.32);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      color: #86efac;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .status-bar.warn { color: #fde68a; }
+    .status-bar.err { color: #fda4af; }
+    .board {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px;
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+      gap: 8px;
+    }
+    .score-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .score-card {
+      background: linear-gradient(145deg, rgba(0,0,0,0.45), rgba(10,36,23,0.65));
+      border: 1.5px solid rgba(255,255,255,0.14);
+      border-radius: 14px;
+      padding: 8px 10px;
+      font-size: 12px;
+      transition: all 0.2s ease;
+    }
+    .score-card.turn {
+      border-color: #facc15;
+      box-shadow: 0 0 14px rgba(250,204,21,0.3), inset 0 0 12px rgba(250,204,21,0.12);
+      background: linear-gradient(145deg, rgba(22,101,52,0.85), rgba(20,83,45,0.9));
+    }
+    .score-name { font-weight: 800; font-size: 12.5px; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .score-sub { font-size: 10.5px; color: #cbd5e1; margin-top: 3px; }
+    .players-strip {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .p-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #e2e8f0;
+    }
+    .p-badge.active {
+      border-color: #facc15;
+      background: rgba(250,204,21,0.2);
+      color: #fef08a;
+      box-shadow: 0 0 10px rgba(250,204,21,0.3);
+    }
+    .p-badge.teamA { border-right: 3px solid #38bdf8; }
+    .p-badge.teamB { border-right: 3px solid #fb7185; }
+    .area-label { font-size: 11px; color: #d1fae5; opacity: 0.9; text-align: center; margin-bottom: 5px; font-weight: 700; }
+    .cards-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      min-height: 82px;
+      align-items: center;
+    }
+    .table-area {
+      background: radial-gradient(circle at 50% 50%, rgba(21,128,61,0.55) 0%, rgba(6,44,24,0.72) 100%);
+      border: 2px solid rgba(250,204,21,0.35);
+      box-shadow: inset 0 0 36px rgba(0,0,0,0.45), 0 8px 24px rgba(0,0,0,0.32);
+      border-radius: 22px;
+      padding: 12px 10px;
+      min-height: 126px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+    .table-area::after {
+      content: '♠ ♥ ♦ ♣';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      letter-spacing: 12px;
+      color: rgba(255,255,255,0.045);
+      pointer-events: none;
+    }
+    .card {
+      width: 56px;
+      height: 80px;
+      border-radius: 10px;
+      background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
+      color: #0f172a;
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.38);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px 5px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      position: relative;
+      z-index: 1;
+    }
+    .card.red { color: #dc2626; }
+    .card.hand:hover { transform: translateY(-5px); }
+    .card.selected {
+      transform: translateY(-10px) scale(1.04) !important;
+      border-color: #facc15;
+      box-shadow: 0 0 0 3px rgba(250,204,21,0.5), 0 10px 20px rgba(0,0,0,0.5);
+    }
+    .card.target-ok {
+      border-color: #34d399;
+      box-shadow: 0 0 0 2px rgba(52,211,153,0.45), 0 5px 12px rgba(0,0,0,0.35);
+    }
+    .card.disabled { opacity: 0.65; cursor: not-allowed; }
+    .corner { font-size: 12px; line-height: 1; text-align: left; direction: ltr; }
+    .center-suit { font-size: 25px; line-height: 1; text-align: center; }
+    .controls {
+      display: flex;
+      gap: 7px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding-bottom: 6px;
+    }
+    button.btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.28);
+      transition: transform 0.1s, filter 0.15s;
+    }
+    button.btn:hover:not(:disabled) { filter: brightness(1.08); }
+    button.btn:active { transform: scale(0.96); }
+    button.btn.gold { background: linear-gradient(135deg, #f59e0b, #b45309); }
+    button.btn.green { background: linear-gradient(135deg, #16a34a, #15803d); }
+    button.btn.red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    button.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .hint { font-size: 11.5px; text-align: center; color: #fef3c7; min-height: 17px; font-weight: 700; }
+    .soor-toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      background: linear-gradient(135deg, #f59e0b, #dc2626);
+      color: #fff;
+      font-weight: 900;
+      font-size: 22px;
+      padding: 14px 28px;
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      border: 2px solid #fef08a;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .soor-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .winner-box {
+      background: linear-gradient(160deg, rgba(15,23,42,0.95), rgba(30,41,59,0.95));
+      border: 2px solid #facc15;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      margin: 4px 0;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    }
+    .winner-box h3 { margin: 0 0 8px; color: #fde68a; font-size: 18px; }
+    .lobby-box {
+      background: linear-gradient(165deg, rgba(7,26,16,0.9), rgba(14,48,30,0.88));
+      border: 1.5px solid rgba(250,204,21,0.38);
+      border-radius: 22px;
+      padding: 24px 18px;
+      text-align: center;
+      margin: auto 0;
+      box-shadow: 0 18px 46px rgba(0,0,0,0.5);
+    }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      max-width: 280px;
+      margin: 12px auto;
+    }
+    .mode-btn {
+      border: 1.5px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.06);
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .mode-btn.active {
+      border-color: #facc15;
+      background: linear-gradient(135deg, rgba(250,204,21,0.26), rgba(217,119,6,0.22));
+      color: #fef08a;
+      box-shadow: 0 0 12px rgba(250,204,21,0.25);
+    }
+    .lobby-box input {
+      width: 100%;
+      max-width: 280px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255,255,255,0.24);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      margin: 6px auto;
+      display: block;
+      outline: none;
+    }
+    .lobby-box input:focus { border-color: #facc15; }
+    .lobby-box input::placeholder { color: rgba(255,255,255,0.6); }
+    .wait-list {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">🃏 پاسور چهاربرگ · پارمیس چت</div>
+    <div class="pills">
+      <div class="pill" id="mode-pill">۲ نفره</div>
+      <div class="pill" id="room-pill">—</div>
+    </div>
+  </header>
+  <div id="status-bar" class="status-bar">آماده شروع بازی</div>
+  <div id="soor-toast" class="soor-toast">🔥 سور! +۵ امتیاز</div>
+
+  <div class="board">
+    <!-- Lobby -->
+    <div id="lobby-view" class="lobby-box">
+      <div style="font-size:40px;margin-bottom:4px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4));">🃏</div>
+      <div style="font-weight:900;font-size:17px;color:#fef3c7;">میز پاسور آنلاین پارمیس چت</div>
+      <div style="font-size:11.5px;color:#bbf7d0;margin-top:4px;">حالت بازی را انتخاب کن و لینک را برای دوستانت بفرست</div>
+
+      <div class="mode-switch">
+        <button type="button" id="btn-mode-2" class="mode-btn active">👥 ۲ نفره<br/><span style="font-size:10px;font-weight:600;opacity:.85;">تک‌نفره حریفی</span></button>
+        <button type="button" id="btn-mode-4" class="mode-btn">👨‍👩‍👧‍👦 ۴ نفره<br/><span style="font-size:10px;font-weight:600;opacity:.85;">تیمی ۲ به ۲</span></button>
+      </div>
+
+      <input id="inp-room" type="text" maxlength="24" placeholder="کد میز (مثلاً: parmis1)" />
+      <input id="inp-name" type="text" maxlength="24" placeholder="نام شما" />
+
+      <div class="controls" style="margin-top:12px;">
+        <button id="btn-join" class="btn green">ورود به میز بازی</button>
+        <button id="btn-copy" class="btn gold">کپی لینک دعوت</button>
+      </div>
+      <div id="lobby-wait" class="hint" style="margin-top:10px;"></div>
+      <div id="wait-list" class="wait-list"></div>
+    </div>
+
+    <!-- Active Game -->
+    <div id="game-view" class="hidden" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+      <div class="score-row">
+        <div id="score-t0" class="score-card">
+          <div class="score-name"><span id="name-t0">تیم ۱</span><span id="pts-t0" style="color:#fde68a;">0 امتیاز</span></div>
+          <div class="score-sub"><span id="sub-t0">0 برگ · 0 گشنیز · 0 سور</span></div>
+        </div>
+        <div id="score-t1" class="score-card">
+          <div class="score-name"><span id="name-t1">تیم ۲</span><span id="pts-t1" style="color:#fde68a;">0 امتیاز</span></div>
+          <div class="score-sub"><span id="sub-t1">0 برگ · 0 گشنیز · 0 سور</span></div>
+        </div>
+      </div>
+
+      <div id="players-strip" class="players-strip"></div>
+
+      <!-- Table -->
+      <div class="table-area">
+        <div class="area-label">وسط میز · <span id="deck-left">0</span> ورق باقی‌مانده</div>
+        <div id="table-cards" class="cards-row"></div>
+      </div>
+
+      <div id="winner-box" class="winner-box hidden"></div>
+      <div id="hint-txt" class="hint"></div>
+
+      <!-- My hand -->
+      <div>
+        <div class="area-label">دست شما (اول یک ورق را لمس کن)</div>
+        <div id="my-hand" class="cards-row"></div>
+      </div>
+
+      <div class="controls">
+        <button id="btn-drop" class="btn gold" disabled>زمین گذاشتن</button>
+        <button id="btn-capture" class="btn green" disabled>جمع کردن انتخابی</button>
+        <button id="btn-new" class="btn">دست جدید</button>
+        <button id="btn-leave" class="btn red">خروج</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SUPABASE_URL = 'https://uolpebundmvmqryyjaqs.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_DYVwrpUw2B2DUMmHzwanvg_CUG88Ni4';
+
+      const params = new URLSearchParams(window.location.search);
+      const initRoom = (params.get('room') || 'parmis1').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24) || 'parmis1';
+      const initName = (params.get('name') || 'بازیکن').trim().slice(0, 24);
+      let targetCount = params.get('mode') === '4' ? 4 : 2;
+      const myId = 'u_' + Math.random().toString(36).slice(2, 9) + '_' + Date.now().toString(36);
+
+      const $ = id => document.getElementById(id);
+      $('inp-room').value = initRoom;
+      $('inp-name').value = initName;
+      $('room-pill').textContent = initRoom;
+
+      function syncModeUI() {
+        $('btn-mode-2').classList.toggle('active', targetCount === 2);
+        $('btn-mode-4').classList.toggle('active', targetCount === 4);
+        $('mode-pill').textContent = targetCount === 4 ? '۴ نفره تیمی' : '۲ نفره';
+      }
+      syncModeUI();
+      $('btn-mode-2').addEventListener('click', () => { targetCount = 2; syncModeUI(); });
+      $('btn-mode-4').addEventListener('click', () => { targetCount = 4; syncModeUI(); });
+
+      const SUITS = [
+        { k: 'S', sym: '♠', red: false },
+        { k: 'H', sym: '♥', red: true },
+        { k: 'D', sym: '♦', red: true },
+        { k: 'C', sym: '♣', red: false }
+      ];
+      const RANKS = [
+        { r: 1, lbl: 'A', v: 1 }, { r: 2, lbl: '2', v: 2 }, { r: 3, lbl: '3', v: 3 },
+        { r: 4, lbl: '4', v: 4 }, { r: 5, lbl: '5', v: 5 }, { r: 6, lbl: '6', v: 6 },
+        { r: 7, lbl: '7', v: 7 }, { r: 8, lbl: '8', v: 8 }, { r: 9, lbl: '9', v: 9 },
+        { r: 10, lbl: '10', v: 10 }, { r: 11, lbl: 'J', v: 11 }, { r: 12, lbl: 'Q', v: 12 }, { r: 13, lbl: 'K', v: 13 }
+      ];
+
+      function makeDeck() {
+        const d = [];
+        for (const s of SUITS) for (const rk of RANKS) {
+          d.push({ id: `${rk.lbl}${s.k}`, s: s.k, sym: s.sym, red: s.red, r: rk.r, lbl: rk.lbl, v: rk.v });
+        }
+        for (let i = d.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [d[i], d[j]] = [d[j], d[i]];
+        }
+        return d;
+      }
+
+      function setStatus(txt, cls = '') {
+        const el = $('status-bar');
+        el.textContent = txt;
+        el.className = 'status-bar' + (cls ? ' ' + cls : '');
+      }
+
+      function showSoorToast(who) {
+        const el = $('soor-toast');
+        el.textContent = `🔥 سور توسط ${who}! (+۵ امتیاز)`;
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      let sb = null, channel = null, roomName = initRoom, myName = initName;
+      let seated = []; // [{ id, name }]
+      let G = null;
+      let selectedHandId = null;
+      let selectedTableIds = new Set();
+
+      function calcTeamScore(cards, soors) {
+        let pts = soors * 5, clubs = 0;
+        for (const c of cards) {
+          if (c.s === 'C') clubs++;
+          if (c.r === 1) pts += 1;
+          if (c.r === 11) pts += 1;
+          if (c.s === 'C' && c.r === 2) pts += 2;
+          if (c.s === 'D' && c.r === 10) pts += 3;
+        }
+        if (clubs >= 7) pts += 7;
+        return { pts, count: cards.length, clubs, soors };
+      }
+
+      function newGameState(playersArr) {
+        const deck = makeDeck();
+        const table = [];
+        while (table.length < 4 && deck.length) {
+          const c = deck.pop();
+          if (c.r === 11) deck.unshift(c);
+          else table.push(c);
+        }
+        const players = {};
+        const order = playersArr.map(p => p.id);
+        playersArr.forEach((p, idx) => {
+          players[p.id] = {
+            id: p.id,
+            name: p.name,
+            team: idx % 2, // 0 = Team A (seats 0,2), 1 = Team B (seats 1,3)
+            hand: deck.splice(deck.length - 4, 4)
+          };
+        });
+        return {
+          mode: playersArr.length,
+          deck,
+          table,
+          players,
+          teams: [
+            { taken: [], soor: 0 },
+            { taken: [], soor: 0 }
+          ],
+          order,
+          turnIdx: 0,
+          lastCapturerTeam: null,
+          finished: false,
+          msg: `نوبت ${playersArr[0].name} است`
+        };
+      }
+
+      function canCapture(handCard, tableCards) {
+        if (!tableCards.length) return false;
+        if (handCard.r === 11) return tableCards.every(c => c.r !== 12 && c.r !== 13);
+        if (handCard.r === 12) return tableCards.length === 1 && tableCards[0].r === 12;
+        if (handCard.r === 13) return tableCards.length === 1 && tableCards[0].r === 13;
+        if (tableCards.some(c => c.r >= 11)) return false;
+        return tableCards.reduce((acc, c) => acc + c.v, 0) + handCard.v === 11;
+      }
+
+      function anyCaptureExistsFor(handCard, table) {
+        if (handCard.r === 11) return table.some(c => c.r !== 12 && c.r !== 13);
+        if (handCard.r === 12) return table.some(c => c.r === 12);
+        if (handCard.r === 13) return table.some(c => c.r === 13);
+        const nums = table.filter(c => c.r <= 10);
+        const n = nums.length;
+        for (let mask = 1; mask < (1 << n); mask++) {
+          let sum = handCard.v;
+          for (let i = 0; i < n; i++) if (mask & (1 << i)) sum += nums[i].v;
+          if (sum === 11) return true;
+        }
+        return false;
+      }
+
+      function renderCard(c, cls = '') {
+        return `<div class="card ${c.red ? 'red' : ''} ${cls}" data-cid="${c.id}">
+          <div class="corner">${c.lbl} ${c.sym}</div>
+          <div class="center-suit">${c.sym}</div>
+          <div class="corner" style="transform:rotate(180deg);">${c.lbl} ${c.sym}</div>
+        </div>`;
+      }
+
+      function renderWaitList() {
+        $('wait-list').innerHTML = seated.map((p, i) =>
+          `<span class="p-badge ${i % 2 === 0 ? 'teamA' : 'teamB'}">${p.name}${p.id === myId ? ' (شما)' : ''}</span>`
+        ).join('');
+        $('lobby-wait').textContent = seated.length
+          ? `⏳ بازیکنان داخل میز: ${seated.length} از ${targetCount} نفر`
+          : '';
+      }
+
+      function render() {
+        if (!G || !G.players[myId]) return;
+        $('lobby-view').classList.add('hidden');
+        $('game-view').classList.remove('hidden');
+
+        const me = G.players[myId];
+        const curId = G.order[G.turnIdx];
+        const curP = G.players[curId];
+        const myTurn = !G.finished && curId === myId;
+
+        const t0Names = G.order.filter(id => G.players[id].team === 0).map(id => G.players[id].name).join(' و ');
+        const t1Names = G.order.filter(id => G.players[id].team === 1).map(id => G.players[id].name).join(' و ');
+        const sc0 = calcTeamScore(G.teams[0].taken, G.teams[0].soor);
+        const sc1 = calcTeamScore(G.teams[1].taken, G.teams[1].soor);
+
+        $('name-t0').textContent = G.mode === 4 ? `🔵 تیم ۱: ${t0Names}` : `${t0Names}`;
+        $('pts-t0').textContent = `${sc0.pts} امتیاز`;
+        $('sub-t0').textContent = `${sc0.count} برگ · ${sc0.clubs} گشنیز · ${sc0.soors} سور`;
+
+        $('name-t1').textContent = G.mode === 4 ? `🔴 تیم ۲: ${t1Names}` : `${t1Names}`;
+        $('pts-t1').textContent = `${sc1.pts} امتیاز`;
+        $('sub-t1').textContent = `${sc1.count} برگ · ${sc1.clubs} گشنیز · ${sc1.soors} سور`;
+
+        $('score-t0').classList.toggle('turn', !G.finished && curP.team === 0);
+        $('score-t1').classList.toggle('turn', !G.finished && curP.team === 1);
+
+        $('players-strip').innerHTML = G.order.map(id => {
+          const p = G.players[id];
+          return `<span class="p-badge ${p.team === 0 ? 'teamA' : 'teamB'} ${!G.finished && id === curId ? 'active' : ''}">${p.name}${id === myId ? ' (شما)' : ''} · ${p.hand.length}🃏</span>`;
+        }).join('');
+
+        $('deck-left').textContent = G.deck.length;
+
+        const selHand = me.hand.find(c => c.id === selectedHandId) || null;
+        if (!selHand) selectedHandId = null;
+
+        $('table-cards').innerHTML = G.table.map(c => {
+          const isSel = selectedTableIds.has(c.id);
+          return renderCard(c, (isSel ? 'selected ' : '') + (selHand && myTurn ? 'target-ok' : ''));
+        }).join('') || '<span style="font-size:12px;color:#bbf7d0;opacity:.75;z-index:1;">میز خالی است</span>';
+
+        $('my-hand').innerHTML = me.hand.map(c => {
+          const isSel = c.id === selectedHandId;
+          return renderCard(c, 'hand ' + (isSel ? 'selected ' : '') + (!myTurn ? 'disabled' : ''));
+        }).join('');
+
+        $('my-hand').querySelectorAll('[data-cid]').forEach(el => {
+          el.addEventListener('click', () => {
+            if (!myTurn) return;
+            const cid = el.dataset.cid;
+            if (selectedHandId === cid) {
+              selectedHandId = null; selectedTableIds.clear();
+            } else {
+              selectedHandId = cid; selectedTableIds.clear();
+              const hc = me.hand.find(c => c.id === cid);
+              if (hc && hc.r === 11) {
+                G.table.forEach(tc => { if (tc.r !== 12 && tc.r !== 13) selectedTableIds.add(tc.id); });
+              }
+            }
+            render();
+          });
+        });
+
+        $('table-cards').querySelectorAll('[data-cid]').forEach(el => {
+          el.addEventListener('click', () => {
+            if (!myTurn || !selectedHandId) return;
+            const cid = el.dataset.cid;
+            if (selectedTableIds.has(cid)) selectedTableIds.delete(cid);
+            else selectedTableIds.add(cid);
+            render();
+          });
+        });
+
+        const chosenTable = G.table.filter(c => selectedTableIds.has(c.id));
+        $('btn-capture').disabled = !(myTurn && selHand && canCapture(selHand, chosenTable));
+        $('btn-drop').disabled = !(myTurn && selHand);
+
+        if (G.finished) {
+          setStatus('پایان دست! امتیازها محاسبه شد', 'warn');
+          let title = 'مساوی شد! 🤝';
+          if (sc0.pts > sc1.pts) title = G.mode === 4 ? `🎉 تیم ۱ (${t0Names}) برنده شد!` : `🎉 ${t0Names} برنده شد!`;
+          else if (sc1.pts > sc0.pts) title = G.mode === 4 ? `🏆 تیم ۲ (${t1Names}) برنده شد!` : `🏆 ${t1Names} برنده شد!`;
+          $('winner-box').innerHTML = `<h3>${title}</h3><div style="font-size:12px;color:#cbd5e1;">${t0Names}: <b>${sc0.pts}</b> | ${t1Names}: <b>${sc1.pts}</b></div>`;
+          $('winner-box').classList.remove('hidden');
+          $('hint-txt').textContent = '';
+        } else {
+          $('winner-box').classList.add('hidden');
+          setStatus(myTurn ? 'نوبت شماست!' : `نوبت ${curP.name}...`, myTurn ? '' : 'warn');
+          $('hint-txt').textContent = G.msg || '';
+        }
+      }
+
+      function broadcastState(soorBy) {
+        if (!channel) return;
+        channel.send({ type: 'broadcast', event: 'state', payload: { G, soorBy: soorBy || '' } });
+      }
+
+      function finishTurn(soorBy = '') {
+        const allEmpty = G.order.every(id => G.players[id].hand.length === 0);
+        if (allEmpty) {
+          const need = G.mode * 4;
+          if (G.deck.length >= need) {
+            G.order.forEach(id => { G.players[id].hand = G.deck.splice(G.deck.length - 4, 4); });
+            G.msg = 'ورق‌های دور جدید پخش شد!';
+          } else {
+            if (G.table.length && G.lastCapturerTeam !== null) {
+              G.teams[G.lastCapturerTeam].taken.push(...G.table);
+              G.table = [];
+            }
+            G.finished = true;
+            G.msg = 'بازی به پایان رسید';
+          }
+        }
+        G.turnIdx = (G.turnIdx + 1) % G.order.length;
+        selectedHandId = null;
+        selectedTableIds.clear();
+        broadcastState(soorBy);
+        render();
+      }
+
+      $('btn-drop').addEventListener('click', () => {
+        if (!G || G.finished || G.order[G.turnIdx] !== myId || !selectedHandId) return;
+        const me = G.players[myId];
+        const idx = me.hand.findIndex(c => c.id === selectedHandId);
+        if (idx === -1) return;
+        const card = me.hand[idx];
+        if (anyCaptureExistsFor(card, G.table) && !confirm('با این ورق می‌تونی از میز جمع کنی! مطمئنی می‌خوای زمین بذاری؟')) return;
+        me.hand.splice(idx, 1);
+        G.table.push(card);
+        G.msg = `${me.name} ورق ${card.lbl}${card.sym} را زمین گذاشت`;
+        finishTurn('');
+      });
+
+      $('btn-capture').addEventListener('click', () => {
+        if (!G || G.finished || G.order[G.turnIdx] !== myId || !selectedHandId) return;
+        const me = G.players[myId];
+        const idx = me.hand.findIndex(c => c.id === selectedHandId);
+        if (idx === -1) return;
+        const hc = me.hand[idx];
+        const chosen = G.table.filter(c => selectedTableIds.has(c.id));
+        if (!canCapture(hc, chosen)) return;
+        me.hand.splice(idx, 1);
+        G.table = G.table.filter(c => !selectedTableIds.has(c.id));
+        G.teams[me.team].taken.push(hc, ...chosen);
+        G.lastCapturerTeam = me.team;
+        let soorBy = '';
+        if (G.table.length === 0 && hc.r !== 11 && G.deck.length > 0) {
+          G.teams[me.team].soor += 1;
+          soorBy = me.name;
+          showSoorToast(me.name);
+          G.msg = `🔥 سور! ${me.name} همه ورق‌های میز را جمع کرد (+۵ امتیاز)`;
+        } else {
+          G.msg = `${me.name} با ${hc.lbl}${hc.sym}، ${chosen.length} ورق جمع کرد`;
+        }
+        finishTurn(soorBy);
+      });
+
+      $('btn-new').addEventListener('click', () => {
+        if (!G) return;
+        const arr = G.order.map(id => ({ id, name: G.players[id].name }));
+        G = newGameState(arr);
+        selectedHandId = null; selectedTableIds.clear();
+        broadcastState('');
+        render();
+      });
+
+      $('btn-leave').addEventListener('click', () => window.close());
+
+      $('btn-copy').addEventListener('click', async () => {
+        const rc = ($('inp-room').value || initRoom).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24) || 'parmis1';
+        const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(rc)}&mode=${targetCount}`;
+        try {
+          await navigator.clipboard.writeText(url);
+          $('lobby-wait').textContent = `✅ لینک میز ${targetCount} نفره کپی شد؛ برای دوستانت بفرست!`;
+        } catch (e) {
+          prompt('لینک دعوت به پاسور:', url);
+        }
+      });
+
+      function mergeSeated(id, name) {
+        if (!seated.some(p => p.id === id)) {
+          seated.push({ id, name: name || 'بازیکن' });
+          seated.sort((a, b) => a.id.localeCompare(b.id));
+        }
+      }
+
+      $('btn-join').addEventListener('click', () => {
+        roomName = ($('inp-room').value || 'parmis1').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24) || 'parmis1';
+        myName = ($('inp-name').value || 'بازیکن').trim().slice(0, 24);
+        $('room-pill').textContent = roomName;
+        $('btn-join').disabled = true;
+        $('btn-mode-2').disabled = true;
+        $('btn-mode-4').disabled = true;
+
+        seated = [{ id: myId, name: myName }];
+        renderWaitList();
+        setStatus(`منتظر تکمیل میز ${targetCount} نفره...`, 'warn');
+
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        channel = sb.channel('pasoor_' + roomName, { config: { broadcast: { self: false } } });
+        channel
+          .on('broadcast', { event: 'join' }, ({ payload }) => {
+            if (!payload || !payload.id || payload.id === myId) return;
+            if (payload.mode === 4 || payload.mode === 2) {
+              targetCount = payload.mode;
+              syncModeUI();
+            }
+            const before = seated.length;
+            mergeSeated(payload.id, payload.name);
+            renderWaitList();
+            // Re-announce so late joiners see everyone
+            if (seated.length > before && !G) {
+              channel.send({ type: 'broadcast', event: 'join', payload: { id: myId, name: myName, mode: targetCount } });
+            }
+            // Deterministic host (highest id) starts the game when table is full
+            if (!G && seated.length >= targetCount && seated[seated.length - 1].id === myId) {
+              G = newGameState(seated.slice(0, targetCount));
+              broadcastState('');
+              render();
+            }
+          })
+          .on('broadcast', { event: 'state' }, ({ payload }) => {
+            if (!payload || !payload.G || !payload.G.players[myId]) return;
+            G = payload.G;
+            if (payload.soorBy) showSoorToast(payload.soorBy);
+            selectedHandId = null; selectedTableIds.clear();
+            render();
+          })
+          .subscribe((st) => {
+            if (st === 'SUBSCRIBED') {
+              channel.send({ type: 'broadcast', event: 'join', payload: { id: myId, name: myName, mode: targetCount } });
+            }
+          });
+      });
+    })();
+  </script>
+</body>
+</html>
